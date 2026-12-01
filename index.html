@@ -1215,6 +1215,7 @@ body:not(.shared-view) #viewer-background { display:none; }
 #viewer-background summary { cursor:pointer;list-style:none;padding:10px 16px;border:1px solid #ffffff30;border-radius:24px;background:#111827ee; }
 #viewer-background>div { margin-top:8px;padding:16px;background:#111827f5;border:1px solid #ffffff30;border-radius:16px; }
 #viewer-background label { display:block;margin:12px 0; }
+#viewer-background select { width:100%;padding:10px 8px;background:#20283b;color:#eef3ff;border:1px solid #ffffff30;font:inherit; }
 #viewer-background button { font:inherit;padding:8px 12px; }
 #background-status { font-size:12px;color:#bfcbdc; }
 .export-render-root #viewer-background { display:none; }
@@ -1458,8 +1459,12 @@ body:not(.shared-view) #viewer-background { display:none; }
 <details id="viewer-background" data-html2canvas-ignore="true">
 <summary>Background</summary>
 <div><button type="button" id="viewer-pause" onclick="window.viewerPaused=!window.viewerPaused;this.textContent=window.viewerPaused?'Resume animation':'Pause animation'">Pause animation</button>
-<label><input type="checkbox" onchange="window.viewerLowPower=this.checked;window.startShaderBackground()"> Low power</label>
-<label><input type="checkbox" onchange="window.viewerStatic=this.checked;window.startShaderBackground()"> Static background</label>
+<label for="viewer-performance">Performance</label>
+<select id="viewer-performance" onchange="window.viewerPerformance=this.value;window.startShaderBackground()">
+<option value="low">Low — reduced resolution</option>
+<option value="standard" selected>Standard — every other frame</option>
+<option value="high">High — every frame</option>
+</select>
 <p id="background-status" role="status"></p></div></details>
 
 <div id="toast" role="status" aria-live="polite">Link copied to clipboard!</div>
@@ -1873,7 +1878,7 @@ body:not(.shared-view) #viewer-background { display:none; }
     const canvas = document.getElementById('shader-bg');
     canvas.style.display = 'block';
     const gl = canvas.getContext('webgl');
-    if (gl && !gl.isContextLost() && activeShaderPreset !== 3 && !window.viewerStatic) {
+    if (gl && !gl.isContextLost() && activeShaderPreset !== 3) {
         const mobileShaderMode = isTouchDevice || window.matchMedia('(any-pointer: coarse)').matches;
         let canvasResizePending = true;
         function queueCanvasResize() {
@@ -1887,7 +1892,7 @@ body:not(.shared-view) #viewer-background { display:none; }
         function resizeCanvas() {
             canvasResizePending = false;
             const bounds = canvas.getBoundingClientRect();
-            const pixelRatio = Math.min(window.devicePixelRatio || 1, window.viewerLowPower ? 0.65 : (mobileShaderMode ? 1 : 1.5));
+            const pixelRatio = Math.min(window.devicePixelRatio || 1, window.viewerPerformance === 'low' ? 0.65 : (mobileShaderMode ? 1 : 1.5));
             const displayWidth = Math.max(1, Math.round(bounds.width * pixelRatio));
             const displayHeight = Math.max(1, Math.round(bounds.height * pixelRatio));
             if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
@@ -2765,7 +2770,7 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
                 document.documentElement.classList.add("shader-ready");
                 window.backgroundReady?.();
                 if ((window.viewerPaused ?? (backgroundMotion === 'still'))) lastStillSignature = stillSignature;
-                shaderFrameCountdown = (window.viewerLowPower ? 4 : shaderPerformance.divisor) - 1;
+                shaderFrameCountdown = ({low:4, standard:2, high:1}[window.viewerPerformance] ?? shaderPerformance.divisor) - 1;
             }
         }
         window.captureShaderBackground = () => {
@@ -4116,6 +4121,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 window.backgroundStatus = message => { document.getElementById('background-status').textContent = message; };
 document.addEventListener('DOMContentLoaded', () => {
     if (isSharedView) {
+        window.viewerPerformance = 'standard';
         window.viewerPaused = backgroundMotion === 'still';
         document.getElementById('viewer-pause').textContent = window.viewerPaused ? 'Resume animation' : 'Pause animation';
     }
