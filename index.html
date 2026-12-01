@@ -2794,7 +2794,9 @@ body:not(.shared-view) #app-content > .input-section-label { margin-top:32px; }
         }
         let shaderFrameCountdown = 0;
         let lastStillSignature = "";
-        document.getElementById('shader-frame-divisor').addEventListener('change', () => { shaderFrameCountdown = 0; });
+        // Shared pages and previews remove the performance panel before shader startup.
+        // Rendering must also work without its editor-only frame-rate control.
+        document.getElementById('shader-frame-divisor')?.addEventListener('change', () => { shaderFrameCountdown = 0; });
         document.addEventListener('visibilitychange', () => { shaderFrameCountdown = 0; });
         function render(time) {
             requestAnimationFrame(render);
