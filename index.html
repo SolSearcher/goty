@@ -1125,8 +1125,83 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
 .blur-amount-row input:disabled { opacity:.4; }
 #background-blur-warning { max-width:65ch; color:#b4bdce; font:12px/1.6 var(--ui-font); margin:12px 0 0; }
 </style>
+<style>#background-blur-mode {font:12px/1.5 var(--ui-font);color:#b4bdce;margin:12px 0 8px} #background-blur-defaults {font:12px var(--ui-font);text-transform:none;padding:8px 12px;background:#ffffff09;color:#d4dceb;border:1px solid var(--ui-border)} #background-blur-defaults:disabled {opacity:.45;cursor:default}</style><style id="compact-editor-cards">
+/* Respond to the actual list width; shared pages and export posters keep their layout. */
+body:not(.shared-view) > #app-content > #game-list-container { container-type:inline-size; container-name:editor-games; }
+@container editor-games (max-width:850px) {
+ .editor-game-card { display:grid; grid-template-columns:24px 92px minmax(0,1fr); grid-template-rows:auto 1fr; align-items:start; align-content:start; justify-content:normal; gap:10px 14px; }
+ .editor-game-card > .rank-number { grid-column:1; grid-row:1 / span 2; padding-top:3px; }
+ .editor-game-card > .game-info { display:contents; }
+ .editor-game-card .game-icon-wrapper { grid-column:2; grid-row:1 / span 2; width:92px; max-width:92px; align-self:start; }
+ .editor-game-card .game-icon { max-width:92px; max-height:138px; }
+ .editor-game-card .game-title-block { grid-column:3; grid-row:1; align-self:start; padding-top:2px; gap:6px; }
+ .editor-game-card .game-title-text { font-size:18px; line-height:1.35; }
+ .editor-game-card > .game-item-actions { grid-column:3; grid-row:2; display:flex!important; flex-wrap:wrap!important; align-items:start; align-content:start; justify-content:flex-start; gap:8px!important; width:100%; min-width:0; }
+ .editor-game-card .game-item-actions > button { min-height:40px; margin:0; width:auto!important; flex:0 0 auto!important; }
+ .editor-game-card .game-item-actions > .finish-toggle-btn { width:116px!important; flex:0 0 116px!important; }
+ .editor-game-card .game-more summary { min-height:40px; box-sizing:border-box; padding:10px; }
+ .editor-game-card .mobile-reorder-controls { flex:0 0 100%; box-sizing:border-box; margin:0; }
+ .editor-game-card .game-note-drawer,.editor-game-card > .game-note-display { grid-column:1 / -1; grid-row:auto; min-width:0; }
+}
+@container editor-games (max-width:520px) {
+ .editor-game-card { grid-template-columns:20px 76px minmax(0,1fr); gap:12px 10px; }
+ .editor-game-card .game-icon-wrapper { width:76px; max-width:76px; grid-row:1; }
+ .editor-game-card .game-icon { max-width:76px; max-height:114px; }
+ .editor-game-card > .rank-number { grid-row:1; }
+ .editor-game-card .game-title-block { align-self:center; padding-top:0; }
+ .editor-game-card > .game-item-actions { grid-column:1 / -1; grid-row:2; display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+ .editor-game-card .game-item-actions > button,.editor-game-card .game-item-actions > .finish-toggle-btn { width:100%!important; min-width:0; max-width:none; min-height:44px; }
+ .editor-game-card .mobile-reorder-controls { grid-column:1 / -1; }
+ .editor-game-card .game-more { width:100%; }
+ .editor-game-card .game-more summary { display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; border:1px solid var(--ui-border); border-radius:9px; background:#ffffff04; }
+ .editor-game-card .game-more summary::before { content:'▸'; }
+ .editor-game-card .game-more[open] summary::before { content:'▾'; }
+ .editor-game-card .game-more summary::-webkit-details-marker { display:none; }
+ .editor-game-card .game-more>div { right:0; width:max-content; max-width:calc(100cqw - 48px); box-sizing:border-box; }
+}
+</style>
+
+<style id="mobile-polish-v22">
+html,body { overscroll-behavior:none; }
+#page-background { height:100vh; height:100dvh; }
+body:not(.shared-view) > #app-content > #game-list-container { max-height:none; overflow:visible; }
+body:not(.shared-view) #app-content > .input-section-label { margin-top:32px; }
+#mobile-game-actions { margin:auto; width:min(320px,calc(100vw - 40px)); max-height:80dvh; overflow:auto; }
+#mobile-game-actions .dialog-heading h2 { font-size:18px; overflow-wrap:anywhere; }
+#mobile-game-actions .mobile-game-menu { display:grid; gap:8px; }
+#mobile-game-actions .mobile-game-menu button { width:100%; min-height:44px; margin:0; padding:10px 14px; font-size:14px; text-transform:none; }
+@media(max-width:768px) {
+ .header-bubble.theme-bubble-btn { width:auto!important; align-self:center; flex:0 0 auto; min-height:44px; padding:10px 18px; font-size:13px; box-shadow:none; background:rgba(255,255,255,.04); }
+ .header-bubbles-row { gap:14px; }
+ body:not(.shared-view) #game-list-container { padding:6px; background:transparent; box-shadow:none; }
+ .editor-game-card { padding:14px 10px; margin-bottom:12px; }
+ .theme-popdown-panel { padding:18px 12px; }
+ .theme-tabs { flex-wrap:wrap; }
+ .opacity-presets { flex-wrap:wrap; }
+ .game-item-actions .mobile-reorder-controls { display:none; }
+}
+</style>
+<style id="responsive-awards-v23">
+/* Match the existing breakpoint that forces the awards grid to one column. */
+#add-category-button { display:none; }
+@media(max-width:768px) {
+    #view-toggle-btn, .awards-controls > .category-adder { display:none; }
+    #add-category-button { display:inline-flex; align-self:center; align-items:center; justify-content:center; padding:10px 20px; min-height:44px; }
+}
+#add-category-dialog { margin:auto; overflow:auto; max-height:calc(var(--category-viewport-height, 100dvh) - 32px); }
+#add-category-form > label { display:block; margin:16px 0 8px; font:500 14px var(--ui-font); }
+#add-category-form input, #add-category-form textarea { box-sizing:border-box; width:100%; min-width:0; padding:12px 16px; font-size:16px; color:var(--text-color); background:#ffffff08; border:1px solid var(--ui-border); }
+#add-category-form textarea { min-height:88px; resize:vertical; }
+#add-category-form .dialog-actions { margin-top:20px; flex-wrap:wrap; }
+#add-category-error { color:#ffb0a8; font:14px/1.5 var(--ui-font); }
+#add-category-dialog[open] { position:fixed; top:var(--category-viewport-top, 0px); bottom:auto; margin:0 auto; transform:translateY(-50%); }
+</style>
 </head>
 <body>
+<dialog id="mobile-game-actions" class="ux-dialog" aria-labelledby="mobile-game-actions-title">
+ <div class="dialog-heading"><h2 id="mobile-game-actions-title" tabindex="-1" autofocus>Game options</h2><button type="button" aria-label="Close game options" onclick="document.getElementById('mobile-game-actions').close()">×</button></div>
+ <div id="mobile-game-actions-content"></div>
+</dialog>
 <div id="boot-screen" role="status" aria-live="polite"><span class="boot-mark" aria-hidden="true"></span><span class="boot-title">GAME AWARDS 2026</span><p id="boot-message">Getting your awards ready…</p><button id="boot-retry" onclick="location.reload()">Try again</button></div>
 <noscript><p style="color:#eef3ff;font:16px system-ui;padding:24px">Enable JavaScript to open your Game Awards page.</p></noscript>
 
@@ -1254,7 +1329,8 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
         </div>
         <div class="advanced-settings"><div class="background-blur-setting">
 <label class="blur-toggle"><input id="background-blur-enabled" type="checkbox" onchange="setBackgroundBlur(this.checked,backgroundBlurAmount)" aria-describedby="background-blur-warning"> Background blur</label>
-<div class="blur-amount-row"><label for="background-blur-amount">Blur amount <output id="background-blur-value" for="background-blur-amount">6 px</output></label><input id="background-blur-amount" type="range" min="1" max="24" step="1" value="6" disabled oninput="setBackgroundBlur(backgroundBlurEnabled,Number(this.value))" aria-describedby="background-blur-warning"></div>
+<div class="blur-amount-row"><label for="background-blur-amount">Blur amount <output id="background-blur-value" for="background-blur-amount">6 px</output></label><input id="background-blur-amount" type="range" min="1" max="16" step="1" value="6" disabled oninput="setBackgroundBlur(backgroundBlurEnabled,Number(this.value))" aria-describedby="background-blur-warning"></div>
+<p id="background-blur-mode" role="status"></p><button id="background-blur-defaults" type="button" onclick="useShaderBlurDefaults()">Use shader defaults</button>
 <p id="background-blur-warning">Blur can reduce scrolling smoothness and increase GPU use. Higher amounts may cost more. Shader FPS controls do not limit blur work. Turn blur off for best performance.</p>
 </div><label for="background-motion">Background motion <select id="background-motion" onchange="backgroundMotion=this.value;saveAppState()"><option value="animated">Animated</option><option value="still">Still</option></select></label>
         <details><summary>Advanced performance</summary><label><input type="checkbox" onchange="document.getElementById('performance-debug').hidden=!this.checked"> Show FPS and frame controls</label></details></div>
@@ -1296,6 +1372,7 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
                 <input type="text" id="new-category-input" placeholder="Create custom category...">
                 <button onclick="addNewCategory()">Add</button>
             </div>
+            <button id="add-category-button" class="editor-only" type="button" onclick="openAddCategoryDialog()">Add category</button>
             <button id="view-toggle-btn" onclick="toggleView()">Switch to List View</button>
         </div>
 
@@ -1379,6 +1456,17 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
 <p id="rename-game-help"></p><p id="rename-game-status" role="status" aria-live="polite"></p>
 <div class="dialog-actions"><button type="button" onclick="document.getElementById('rename-game-dialog').close()">Cancel</button><button id="rename-game-save" type="submit">Save name</button></div>
 </form></dialog>
+<dialog id="add-category-dialog" class="ux-dialog" aria-labelledby="add-category-heading" onclose="resetAddCategoryForm()">
+<form id="add-category-form" novalidate onsubmit="event.preventDefault();submitCategoryDialog()">
+<div class="dialog-heading"><h2 id="add-category-heading" tabindex="-1" autofocus>Add category</h2><button type="button" aria-label="Close add category" onclick="this.closest('dialog').close()">×</button></div>
+<label for="category-dialog-name">Category name</label>
+<input id="category-dialog-name" type="text" required autocomplete="off" aria-describedby="add-category-error" oninput="this.removeAttribute('aria-invalid');document.getElementById('add-category-error').hidden=true">
+<label for="category-dialog-description">Description (optional)</label>
+<textarea id="category-dialog-description" rows="3"></textarea>
+<p id="add-category-error" role="alert" hidden>Enter a category name.</p>
+<div class="dialog-actions"><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button type="submit">Add category</button></div>
+</form>
+</dialog>
 <dialog id="game-picker" class="ux-dialog" aria-labelledby="picker-heading"><div class="dialog-heading"><h2 id="picker-heading" tabindex="-1" autofocus>Choose games</h2><button aria-label="Close game picker" onclick="this.closest('dialog').close()">×</button></div><input type="search" id="picker-search" aria-label="Search games" placeholder="Search your games…" oninput="renderPicker()"><div id="picker-list"></div><div class="dialog-actions"><span id="picker-count" role="status"></span><button onclick="this.closest('dialog').close()">Cancel</button><button onclick="applyGamePicker()">Done</button></div></dialog>
 <dialog id="page-preview" class="ux-dialog" aria-label="Interactive awards page preview"><div class="dialog-heading"><h2>Your shared page</h2><button onclick="this.closest('dialog').close()">Back to editing</button></div><iframe id="page-preview-frame" title="Interactive shared page preview" sandbox="allow-scripts allow-same-origin allow-popups"></iframe></dialog>
 
@@ -1487,9 +1575,7 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
     let lastBrowserChromeColor = '';
 
     function syncBrowserChromeColor() {
-        const color = activeShaderPreset === 3
-            ? activeShaderBgHex
-            : blendHexColors(activeShaderBgHex, activeShaderTintHex);
+        const color = blendHexColors('#000000', activeAccentHex, 0.65);
 
         // Keep the document and the Safari safe-area/background color in sync
         // immediately. Safari's current UI can use either of these surfaces.
@@ -1521,7 +1607,7 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
                 browserChromeSyncQueued = false;
                 const meta = document.getElementById('browser-theme-color');
                 if (meta) {
-                    meta.setAttribute('content', color);
+                    meta.setAttribute('content', lastBrowserChromeColor);
                     meta.dispatchEvent(new Event('change', { bubbles: true }));
                 }
             });
@@ -1564,6 +1650,7 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
             if (canvas) canvas.style.display = "block";
             document.getElementById('image-background').style.backgroundImage = "none";
         }
+        if(typeof applyBackgroundBlur==='function')applyBackgroundBlur();
         // Apply the palette before the heavy shader starts using the new preset,
         // and explicitly sync Safari's chrome color on the preset switch.
         applyActiveShaderPalette(shaderPalettes[activeShaderPreset] || SHADER_DEFAULT_PALETTES[activeShaderPreset], false);
@@ -1632,6 +1719,7 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
     function setAccentColor(hexVal) {
         activeAccentHex = hexVal;
         document.documentElement.style.setProperty('--accent', hexVal);
+        syncBrowserChromeColor();
         document.documentElement.style.setProperty('--accent-glow', hexVal + '66');
         const picker = document.getElementById('accent-color-picker');
         if (picker) picker.value = hexVal;
@@ -1744,7 +1832,14 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
     if (gl) {
         const mobileShaderMode = isTouchDevice || window.matchMedia('(any-pointer: coarse)').matches;
         let canvasResizePending = true;
-        function queueCanvasResize() { canvasResizePending = true; }
+        function queueCanvasResize() {
+            const viewport = window.visualViewport;
+            // Keep pinch zoom native; resize the decorative surface only at normal scale.
+            if (viewport && Math.abs(viewport.scale - 1) < 0.01) {
+                document.getElementById('page-background').style.height = viewport.height + 'px';
+            }
+            canvasResizePending = true;
+        }
         function resizeCanvas() {
             canvasResizePending = false;
             const bounds = canvas.getBoundingClientRect();
@@ -1758,6 +1853,8 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
                 return true;
             }
         }
+        window.visualViewport?.addEventListener('resize', queueCanvasResize, {passive:true});
+        queueCanvasResize();
         window.addEventListener('orientationchange', queueCanvasResize);
         window.addEventListener('resize', queueCanvasResize);
         window.addEventListener('pageshow', queueCanvasResize);
@@ -2011,10 +2108,9 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
             // Meteor tuning
             // ============================================================
             
-            // Reduced from 6 to 4: this is the single biggest cost driver in the
-            // scene (3 layers x 3 lanes x METEOR_SLOTS potential meteor evaluations
-            // per pixel), so trimming it here has an outsized effect on frame cost.
-            #define METEOR_SLOTS 4
+            // 3 layers x 3 lanes x 3 candidates: 27 rather than 36 potential
+            // meteor evaluations per pixel. Keep all three depth layers.
+            #define METEOR_SLOTS 3
             
             // Density
             #define LARGE_SPAWN_CHANCE .28
@@ -2782,7 +2878,7 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
         });
 
         return { 
-            presentationStyle, backgroundMotion, panelOpacity, backgroundBlurEnabled, backgroundBlurAmount, userName, isListView, games, categories: slotsData,
+            presentationStyle, backgroundMotion, panelOpacity, backgroundBlurEnabled, backgroundBlurAmount, backgroundBlurMode, userName, isListView, games, categories: slotsData,
             goty: { gameId: gotyGameId, blurb: gotyBlurb },
             fontPreset: activeFontPreset, shaderPreset: activeShaderPreset, customBgUrl: activeCustomBgUrl,
             shaderTintHex: activeShaderTintHex, shaderColor2Hex: activeShaderColor2Hex, shaderBgHex: activeShaderBgHex,
@@ -2799,7 +2895,7 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
     function loadFromLocalStorage() { try { const saved = localStorage.getItem("goty_app_data"); if(saved) loadAppState(JSON.parse(saved)); else initDefaultState(); } catch (_) { initDefaultState(); setSaveStatus('Storage unavailable — download a backup', true); } }
 
     function initDefaultState() {
-        uxLoading = true; presentationStyle = "games"; backgroundMotion = "animated"; setPanelOpacity(28, false); setBackgroundBlur(false,6,false);
+        uxLoading = true; presentationStyle = "games"; backgroundMotion = "animated"; setPanelOpacity(28, false); backgroundBlurMode='auto'; setBackgroundBlur(false,6,false);
         games = []; gotyGameId = null; document.getElementById("goty-blurb-input").value = "";
         document.getElementById("category-grid").innerHTML = "";
         shaderPalettes = cloneShaderDefaults();
@@ -2814,6 +2910,7 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
         presentationStyle = ["games","ceremony","showcase"].includes(data.presentationStyle) ? data.presentationStyle : "games";
         backgroundMotion = data.backgroundMotion === "still" ? "still" : "animated";
         setPanelOpacity(data.panelOpacity, false);
+        backgroundBlurMode=data.backgroundBlurMode==='auto'||(data.backgroundBlurMode!=='manual'&&typeof data.backgroundBlurEnabled!=='boolean')?'auto':'manual';
         setBackgroundBlur(data.backgroundBlurEnabled===true,data.backgroundBlurAmount,false);
         const nameVal = data.userName || "";
         document.getElementById("user-name-input").value = nameVal;
@@ -3231,7 +3328,57 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
         saveAppState();
     }
 
-    function addNewCategory() { const input = document.getElementById("new-category-input"); if (!input) return; const catName = input.value.trim(); if (catName) { createCategorySlot(catName); input.value = ""; saveAppState(); showToast(`Category "${catName}" added!`); } }
+    function addNewCategory(name, description = "") {
+        if (isSharedView) return false;
+        const input = document.getElementById("new-category-input");
+        const catName = (name === undefined ? input.value : name).trim();
+        if (!catName) return false;
+        createCategorySlot(catName, [], description.trim());
+        if (name === undefined) input.value = "";
+        saveAppState();
+        showToast(`Category "${catName}" added!`);
+        return true;
+    }
+    function resetAddCategoryForm() {
+        document.getElementById('add-category-form').reset();
+        document.getElementById('category-dialog-name').removeAttribute('aria-invalid');
+        document.getElementById('add-category-error').hidden = true;
+    }
+    function positionCategoryDialog() {
+        const dialog = document.getElementById('add-category-dialog');
+        if (!dialog.open) return;
+        const viewport = window.visualViewport;
+        const height = viewport ? viewport.height : window.innerHeight;
+        dialog.style.setProperty('--category-viewport-height', height + 'px');
+        dialog.style.setProperty('--category-viewport-top', ((viewport ? viewport.offsetTop : 0) + height / 2) + 'px');
+    }
+    function openAddCategoryDialog() {
+        if (isSharedView) return;
+        const dialog = document.getElementById('add-category-dialog');
+        if (dialog.open) return;
+        resetAddCategoryForm();
+        dialog.showModal();
+        positionCategoryDialog();
+        document.getElementById('add-category-heading').focus({preventScroll:true});
+    }
+    function submitCategoryDialog() {
+        const dialog = document.getElementById('add-category-dialog');
+        if (!dialog.open || isSharedView) return;
+        const input = document.getElementById('category-dialog-name');
+        if (!input.value.trim()) {
+            input.setAttribute('aria-invalid', 'true');
+            document.getElementById('add-category-error').hidden = false;
+            return;
+        }
+        if (addNewCategory(input.value, document.getElementById('category-dialog-description').value)) {
+            dialog.close();
+            resetAddCategoryForm();
+        }
+    }
+    window.addEventListener('resize', positionCategoryDialog, {passive:true});
+    window.visualViewport?.addEventListener('resize', positionCategoryDialog, {passive:true});
+    window.visualViewport?.addEventListener('scroll', positionCategoryDialog, {passive:true});
+
 
     // DRAG AND DROP HANDLERS
     function setupGotyDropSlot() {
@@ -3345,7 +3492,13 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
         const game = games.find(g => g.id === gameId);
         if (!game) return;
         game.finished = !game.finished;
-        renderMainList();
+        const row = [...document.querySelectorAll('#game-list-container .game-item')].find(el => el.dataset.gameId === gameId);
+        const control = row?.querySelector('.finish-toggle-btn');
+        if (control) {
+            control.classList.toggle('finished', game.finished);
+            control.textContent = game.finished ? 'Finished ✅' : 'Finished?';
+            control.setAttribute('aria-pressed', String(game.finished));
+        }
         saveAppState();
     }
 
@@ -3720,7 +3873,8 @@ function packShareState(state) {
     if(state.presentationStyle==='showcase')data.p=1;
     else if(state.presentationStyle==='games'||!state.presentationStyle)data.p=2;
     if(state.backgroundMotion==='still')data.m=1;
-    if(state.backgroundBlurEnabled===true)data.h=normalizeBlurAmount(state.backgroundBlurAmount);
+    if(state.backgroundBlurMode==='auto')data.j=1;
+    else data.h=state.backgroundBlurEnabled===true?normalizeBlurAmount(state.backgroundBlurAmount):0;
     const opacity=normalizePanelOpacity(state.panelOpacity);if(opacity!==28)data.q=opacity;
     if(state.fontPreset&&state.fontPreset!=='default')data.f=state.fontPreset;
     if(preset===3&&state.customBgUrl)data.u=state.customBgUrl;
@@ -3749,7 +3903,7 @@ function unpackShareState(data) {
     const base=SHADER_DEFAULT_PALETTES[data.s],o=data.o||{};
     for(const color of Object.values(o))if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))throw Error('Invalid color');
     const palette={...base,color1:o.a||base.color1,color2:o.b||base.color2,color3:o.c||base.color3,accent:o.d||base.accent};
-    return {backgroundBlurEnabled:Number.isFinite(data.h)&&data.h>0,backgroundBlurAmount:normalizeBlurAmount(data.h),panelOpacity:normalizePanelOpacity(data.q),userName:typeof data.n==='string'?data.n:'',games,categories,goty:{gameId:data.w===undefined?null:ref(data.w),blurb:typeof data.b==='string'?data.b:''},shaderPreset:Number(data.s),shaderPalettes:{[data.s]:palette},accentHex:palette.accent,fontColorHex:o.e||'#f0f0f0',fontPreset:typeof data.f==='string'?data.f:'default',customBgUrl:typeof data.u==='string'?data.u:'',isListView:data.l===1,presentationStyle:data.p===1?'showcase':data.p===2?'games':'ceremony',backgroundMotion:data.m===1?'still':'animated'};
+    return {backgroundBlurMode:data.j===1?'auto':'manual',backgroundBlurEnabled:Number.isFinite(data.h)&&data.h>0,backgroundBlurAmount:normalizeBlurAmount(data.h),panelOpacity:normalizePanelOpacity(data.q),userName:typeof data.n==='string'?data.n:'',games,categories,goty:{gameId:data.w===undefined?null:ref(data.w),blurb:typeof data.b==='string'?data.b:''},shaderPreset:Number(data.s),shaderPalettes:{[data.s]:palette},accentHex:palette.accent,fontColorHex:o.e||'#f0f0f0',fontPreset:typeof data.f==='string'?data.f:'default',customBgUrl:typeof data.u==='string'?data.u:'',isListView:data.l===1,presentationStyle:data.p===1?'showcase':data.p===2?'games':'ceremony',backgroundMotion:data.m===1?'still':'animated'};
 }
 function decodeSharePayload(payload){
     const json=typeof LZString!=='undefined'?LZString.decompressFromEncodedURIComponent(payload):decodeURIComponent(atob(payload));
@@ -3814,18 +3968,36 @@ function downloadWebsiteLauncher(){
 }
 
 // Presentation and editing upgrades. Data stays compatible with existing saves.
-let presentationStyle = 'games', backgroundMotion = 'animated', panelOpacity = 28, backgroundBlurEnabled = false, backgroundBlurAmount = 6, uxLoading = false;
+let presentationStyle = 'games', backgroundMotion = 'animated', panelOpacity = 28, backgroundBlurEnabled = false, backgroundBlurAmount = 6, backgroundBlurMode = 'auto', uxLoading = false;
 const openNotes = new Set();
 let undoState = null, pickerTarget = null, pickerSelection = new Set(), previewSource = '';
-function normalizeBlurAmount(value){return typeof value==='number'&&Number.isFinite(value)?Math.min(24,Math.max(1,Math.round(value))):6;}
+function normalizeBlurAmount(value){return typeof value==='number'&&Number.isFinite(value)?Math.min(16,Math.max(1,Math.round(value))):6;}
+// Per-shader defaults are separate from a user's explicit override.
+const SHADER_BLUR_DEFAULTS={
+    0:{enabled:true,amount:6}, // Balatro
+    7:{enabled:true,amount:6}, // Rainbow contours (isovalues)
+    3:{enabled:false,amount:6} // Custom image
+};
+function defaultBackgroundBlur(){
+    const preset=SHADER_BLUR_DEFAULTS[activeShaderPreset]||{enabled:true,amount:6};
+    const mobile=(navigator.maxTouchPoints>0)||window.matchMedia('(any-pointer: coarse)').matches;
+    return {enabled:!mobile&&preset.enabled,amount:preset.amount};
+}
+function useShaderBlurDefaults(){backgroundBlurMode='auto';applyBackgroundBlur();saveAppState();}
 function setBackgroundBlur(enabled,amount,save=true){
+    if(save)backgroundBlurMode='manual';
     backgroundBlurEnabled=enabled===true;backgroundBlurAmount=normalizeBlurAmount(amount);
+    applyBackgroundBlur();if(save)saveAppState();
+}
+function applyBackgroundBlur(){
+    if(backgroundBlurMode==='auto'){const defaults=defaultBackgroundBlur();backgroundBlurEnabled=defaults.enabled;backgroundBlurAmount=defaults.amount;}
     document.documentElement.style.setProperty('--background-blur-filter',backgroundBlurEnabled?`blur(${backgroundBlurAmount}px)`:'none');
     const toggle=document.getElementById('background-blur-enabled'),slider=document.getElementById('background-blur-amount'),output=document.getElementById('background-blur-value');
     if(toggle)toggle.checked=backgroundBlurEnabled;
     if(slider){slider.value=backgroundBlurAmount;slider.disabled=!backgroundBlurEnabled;}
     if(output)output.textContent=backgroundBlurAmount+' px';
-    if(save)saveAppState();
+    const status=document.getElementById('background-blur-mode');if(status)status.textContent=backgroundBlurMode==='auto'?'Using shader defaults · desktop on, mobile off (custom images off).':'Custom setting · kept when switching shaders.';
+    const reset=document.getElementById('background-blur-defaults');if(reset)reset.disabled=backgroundBlurMode==='auto';
 }
 function normalizePanelOpacity(value){return typeof value==='number'&&Number.isFinite(value)?Math.min(100,Math.max(0,Math.round(value))):28;}
 function setPanelOpacity(value,save=true){panelOpacity=normalizePanelOpacity(value);document.documentElement.style.setProperty('--panel-opacity',String(panelOpacity/100));const input=document.getElementById('panel-opacity');if(input)input.value=panelOpacity;const output=document.getElementById('panel-opacity-value');if(output)output.textContent=panelOpacity+'%';if(save)saveAppState();}
@@ -3894,10 +4066,22 @@ function filterSidebar(q){document.querySelectorAll('.sidebar-item').forEach(el=
 function button(text,click,cls=''){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=click;return b;}
 const originalRenderMain=renderMainList;
 renderMainList=function(){originalRenderMain();const countLabel=document.getElementById('game-count');if(countLabel)countLabel.textContent=`(${games.length})`;
- document.querySelectorAll('#game-list-container .game-item').forEach((row,index)=>{const game=games[index];
+ document.querySelectorAll('#game-list-container .game-item').forEach((row,index)=>{const game=games[index];if(!isSharedView)row.classList.add('editor-game-card');
   const rank=document.createElement('span');rank.className='rank-number';rank.textContent=String(index+1).padStart(2,'0');rank.setAttribute('aria-label',`Rank ${index+1}`);row.prepend(rank);
   const cover=row.querySelector('.game-icon-wrapper');cover.removeAttribute('onclick');const img=cover.querySelector('img');img.alt=game.name;const coverBtn=button('',()=>isSharedView?openStoreModal(game.id):openIconModal(game.id),'cover-button');coverBtn.setAttribute('aria-label',`${isSharedView?'View details for':'Change artwork for'} ${game.name}`);img.replaceWith(coverBtn);coverBtn.append(img);
   if(!isSharedView){const actions=row.querySelector('.game-item-actions');const more=document.createElement('details');more.className='game-more';const summary=document.createElement('summary');summary.textContent='More';more.append(summary);const menu=document.createElement('div');menu.append(button('Rename game',()=>{more.open=false;openRenameGame(game.id);}));menu.append(button('Change artwork',()=>{more.open=false;openIconModal(game.id);}));const up=button('Move up',()=>moveGameInRanking(game.id,-1));up.disabled=index===0;const down=button('Move down',()=>moveGameInRanking(game.id,1));down.disabled=index===games.length-1;menu.append(up,down);const del=row.querySelector('.delete-btn');menu.append(del);more.append(menu);actions.append(more);
+   summary.addEventListener('click',event=>{
+    if(!window.matchMedia('(max-width:768px)').matches)return;
+    event.preventDefault();more.open=false;
+    const dialog=document.getElementById('mobile-game-actions');
+    document.getElementById('mobile-game-actions-title').textContent=game.name;
+    menu.classList.add('mobile-game-menu');
+    document.getElementById('mobile-game-actions-content').replaceChildren(menu);
+    const closeBeforeAction=event=>{if(event.target.closest('button'))dialog.close();};
+    menu.addEventListener('click',closeBeforeAction,true);
+    dialog.addEventListener('close',()=>{menu.removeEventListener('click',closeBeforeAction,true);menu.classList.remove('mobile-game-menu');more.append(menu);},{once:true});
+    dialog.showModal();document.getElementById('mobile-game-actions-title').focus({preventScroll:true});
+   });
    row.querySelector('.note-toggle-btn').setAttribute('aria-expanded',String(openNotes.has(game.id)));
    row.querySelector('.finish-toggle-btn').setAttribute('aria-pressed',String(game.finished));
    row.querySelector('.game-meta-badges')?.remove();
@@ -3945,7 +4129,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.getElementById('goty-blurb-input')?.addEventListener('input',saveAppState);
  window.addEventListener('message',e=>{if(e.source===document.getElementById('page-preview-frame')?.contentWindow&&e.data==='close-awards-preview')document.getElementById('page-preview').close();});
  // Theme sections: compact grouped navigation with live example using actual theme variables.
- const theme=document.getElementById('theme-popdown');const groups=[...theme.querySelectorAll(':scope > .theme-option-group')];const tabs=document.createElement('div');tabs.className='theme-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Customize section');const keys=['Typography','Background','Colors'];groups.forEach((g,i)=>{g.dataset.themeGroup=keys[Math.min(i,2)];});const backgroundGroup=groups.find(g=>g.dataset.themeGroup==='Background');const motionControls=theme.querySelector('.advanced-settings');if(backgroundGroup&&motionControls)backgroundGroup.append(motionControls);function choose(key){groups.forEach(g=>g.hidden=g.dataset.themeGroup!==key);tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===key)));}['Background','Typography','Colors'].forEach(key=>tabs.append(button(key,()=>choose(key))));theme.insertBefore(tabs,groups[0]);const sample=document.createElement('div');sample.className='theme-sample';sample.innerHTML='<strong>Your year. Your awards.</strong><span>A preview of your heading and reading styles.</span>';theme.insertBefore(sample,tabs);choose('Background');
+ const theme=document.getElementById('theme-popdown');const groups=[...theme.querySelectorAll(':scope > .theme-option-group')];const tabs=document.createElement('div');tabs.className='theme-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Customize section');const keys=['Typography','Background','Colors'];groups.forEach((g,i)=>{g.dataset.themeGroup=keys[Math.min(i,2)];});const backgroundGroup=groups.find(g=>g.dataset.themeGroup==='Background');const motionControls=theme.querySelector('.advanced-settings');if(backgroundGroup&&motionControls){backgroundGroup.append(motionControls);const opacity=theme.querySelector('.opacity-setting');if(opacity)motionControls.prepend(opacity);}function choose(key){groups.forEach(g=>g.hidden=g.dataset.themeGroup!==key);tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===key)));}['Background','Typography','Colors'].forEach(key=>tabs.append(button(key,()=>choose(key))));theme.insertBefore(tabs,groups[0]);const sample=document.createElement('div');sample.className='theme-sample';sample.innerHTML='<strong>Your year. Your awards.</strong><span>A preview of your heading and reading styles.</span>';theme.insertBefore(sample,tabs);choose('Background');
  const observer=new MutationObserver(trackDialog);document.querySelectorAll('.modal,.image-export-modal,dialog').forEach(el=>{observer.observe(el,{attributes:true,attributeFilter:['style','class','open']});if(el.tagName==='DIALOG')el.addEventListener('close',()=>{if(el.id==='page-preview')document.getElementById('page-preview-frame').srcdoc='';trackDialog();});});
  document.querySelectorAll('input:not([aria-label])').forEach(el=>{if(!el.labels?.length)el.setAttribute('aria-label',el.placeholder||el.id.replaceAll('-',' '));});
  if(!isSharedView)updateShareFeedback();
