@@ -111,7 +111,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 </script>
 
     <!-- YouTube IFrame API -->
-    <script async src="https://www.youtube.com/iframe_api"></script>
+    <!-- YouTube is loaded only when the visitor requests soundtrack playback. -->
 
     <style>
         *, *:before, *:after { box-sizing: border-box; }
@@ -1221,6 +1221,21 @@ body:not(.shared-view) #viewer-background { display:none; }
 .export-render-root #viewer-background { display:none; }
 @media print { #viewer-background { display:none; } }
 </style>
+
+<style id="goty-audio-styles">
+.goty-audio-settings { max-width:560px;margin:20px auto;padding:16px;text-align:left;border:1px solid var(--ui-border);border-radius:16px; }
+.goty-audio-settings label { display:block;margin:10px 0 6px;font:14px var(--ui-font); }
+.goty-audio-settings input { box-sizing:border-box;width:100%;padding:12px;font-size:16px;background:#ffffff08;color:var(--text-color);border:1px solid var(--ui-border); }
+.goty-audio-settings button { margin-top:12px; }
+#goty-audio { margin:20px auto;max-width:560px;text-align:left; }
+.goty-audio-actions { display:flex;gap:8px;align-items:center;flex-wrap:wrap; }
+.goty-audio-actions button { padding:10px 14px;font-size:14px; }
+.goty-audio-actions a { color:var(--accent);font-size:13px; }
+#goty-audio-status,#goty-audio-validation { font:13px/1.5 var(--ui-font);color:#c3cad9; }
+#goty-player-shell { margin-top:12px; }
+#goty-player-shell iframe { display:block;width:100%;height:clamp(200px,32vw,315px);border:0;border-radius:12px; }
+.export-render-root #goty-audio,.export-render-root .goty-audio-settings { display:none!important; }
+</style>
 </head>
 <body>
 <dialog id="mobile-game-actions" class="ux-dialog" aria-labelledby="mobile-game-actions-title">
@@ -1412,6 +1427,26 @@ body:not(.shared-view) #viewer-background { display:none; }
                         <h2 class="goty-title" id="goty-title-display">👑 GAME OF THE YEAR</h2>
                     </div>
 
+
+                    <div class="goty-audio-settings editor-only">
+                        <label for="goty-audio-url">GOTY soundtrack / trailer (YouTube URL, optional)</label>
+                        <input id="goty-audio-url" type="url" placeholder="https://www.youtube.com/watch?v=…" onchange="saveGotyAudioSettings()">
+                        <label for="goty-audio-start">Start time (seconds)</label>
+                        <input id="goty-audio-start" type="number" min="0" max="86400" step="1" value="0" onchange="saveGotyAudioSettings()">
+                        <button type="button" onclick="if(saveGotyAudioSettings())playGotyAudio(true)">Test soundtrack</button>
+                        <p id="goty-audio-validation" role="status"></p>
+                    </div>
+                    <div id="goty-audio" hidden data-html2canvas-ignore="true">
+                        <div class="goty-audio-actions">
+                            <button type="button" onclick="playGotyAudio()">Play theme</button>
+                            <button type="button" onclick="pauseGotyAudio()">Pause</button>
+                            <button type="button" id="goty-audio-mute" onclick="toggleGotyMute()">Mute</button>
+                            <a id="goty-audio-link" target="_blank" rel="noopener">Open on YouTube ↗</a>
+                        </div>
+                        <p id="goty-audio-status" role="status">Optional GOTY soundtrack — press Play theme to listen.</p>
+                        <div id="goty-player-shell" hidden><div id="goty-youtube-player"></div></div>
+                    </div>
+
                     <div class="goty-reveal-card" id="goty-reveal-card" role="button" tabindex="0" aria-label="Reveal Game of the Year" onclick="revealGOTY()" onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); revealGOTY(); }">
                         <div class="mystery-icon" aria-hidden="true">🎁</div>
                         <h3 class="mystery-heading">REVEAL GAME OF THE YEAR</h3>
@@ -1503,7 +1538,7 @@ body:not(.shared-view) #viewer-background { display:none; }
 </form>
 </dialog>
 <dialog id="game-picker" class="ux-dialog" aria-labelledby="picker-heading"><div class="dialog-heading"><h2 id="picker-heading" tabindex="-1" autofocus>Choose games</h2><button aria-label="Close game picker" onclick="this.closest('dialog').close()">×</button></div><input type="search" id="picker-search" aria-label="Search games" placeholder="Search your games…" oninput="renderPicker()"><div id="picker-list"></div><div class="dialog-actions"><span id="picker-count" role="status"></span><button onclick="this.closest('dialog').close()">Cancel</button><button onclick="applyGamePicker()">Done</button></div></dialog>
-<dialog id="page-preview" class="ux-dialog" aria-label="Interactive awards page preview"><div class="dialog-heading"><h2>Your shared page</h2><button onclick="this.closest('dialog').close()">Back to editing</button></div><iframe id="page-preview-frame" title="Interactive shared page preview" sandbox="allow-scripts allow-same-origin allow-popups"></iframe></dialog>
+<dialog id="page-preview" class="ux-dialog" aria-label="Interactive awards page preview"><div class="dialog-heading"><h2>Your shared page</h2><button onclick="this.closest('dialog').close()">Back to editing</button></div><iframe id="page-preview-frame" title="Interactive shared page preview" sandbox="allow-scripts allow-same-origin allow-popups" allow="autoplay; encrypted-media"></iframe></dialog>
 
 <!-- MODALS -->
 <div id="icon-modal" class="modal">
@@ -2845,7 +2880,7 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
 
         return { 
             presentationStyle, backgroundMotion, panelOpacity, backgroundBlurEnabled, backgroundBlurAmount, backgroundBlurMode, userName, isListView, games, categories: slotsData,
-            goty: { gameId: gotyGameId, blurb: gotyBlurb },
+            goty: { gameId: gotyGameId, blurb: gotyBlurb, yt: gotyAudio.yt, ys: gotyAudio.ys },
             fontPreset: activeFontPreset, shaderPreset: activeShaderPreset, customBgUrl: activeCustomBgUrl,
             shaderTintHex: activeShaderTintHex, shaderColor2Hex: activeShaderColor2Hex, shaderBgHex: activeShaderBgHex,
             shaderPalettes, accentHex: activeAccentHex, fontColorHex: activeFontColorHex
@@ -2862,6 +2897,7 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
 
     function initDefaultState() {
         uxLoading = true; presentationStyle = "games"; backgroundMotion = "animated"; setPanelOpacity(28, false); backgroundBlurMode='auto'; setBackgroundBlur(false,6,false);
+        setGotyAudio(null);
         games = []; gotyGameId = null; document.getElementById("goty-blurb-input").value = "";
         document.getElementById("category-grid").innerHTML = "";
         shaderPalettes = cloneShaderDefaults();
@@ -2871,6 +2907,7 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
     }
 
     function loadAppState(data) {
+        setGotyAudio(data.goty);
         if(isSharedView) sharedSourceState=structuredClone(data);
         uxLoading = true;
         presentationStyle = ["games","ceremony","showcase"].includes(data.presentationStyle) ? data.presentationStyle : "games";
@@ -2982,6 +3019,7 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
 
     function revealGOTY() {
         document.body.classList.add('goty-revealed');
+        if (gotyAudio.yt) playGotyAudio(true);
         document.getElementById('goty-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
@@ -3850,6 +3888,10 @@ function packShareState(state) {
     if(state.userName)data.n=state.userName;
     if(positions.has(state.goty?.gameId))data.w=positions.get(state.goty.gameId);
     if(state.goty?.blurb)data.b=state.goty.blurb;
+    if (/^[A-Za-z0-9_-]{11}$/.test(state.goty?.yt || '')) {
+        data.yt=state.goty.yt;
+        if(state.goty.ys)data.ys=audioStart(state.goty.ys);
+    }
     if(state.isListView)data.l=1;
     if(state.presentationStyle==='showcase')data.p=1;
     else if(state.presentationStyle==='games'||!state.presentationStyle)data.p=2;
@@ -3884,7 +3926,7 @@ function unpackShareState(data) {
     const base=SHADER_DEFAULT_PALETTES[data.s],o=data.o||{};
     for(const color of Object.values(o))if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))throw Error('Invalid color');
     const palette={...base,color1:o.a||base.color1,color2:o.b||base.color2,color3:o.c||base.color3,accent:o.d||base.accent};
-    return {backgroundBlurMode:data.j===1?'auto':'manual',backgroundBlurEnabled:Number.isFinite(data.h)&&data.h>0,backgroundBlurAmount:normalizeBlurAmount(data.h),panelOpacity:normalizePanelOpacity(data.q),userName:typeof data.n==='string'?data.n:'',games,categories,goty:{gameId:data.w===undefined?null:ref(data.w),blurb:typeof data.b==='string'?data.b:''},shaderPreset:Number(data.s),shaderPalettes:{[data.s]:palette},accentHex:palette.accent,fontColorHex:o.e||'#f0f0f0',fontPreset:typeof data.f==='string'?data.f:'default',customBgUrl:typeof data.u==='string'?data.u:'',isListView:data.l===1,presentationStyle:data.p===1?'showcase':data.p===2?'games':'ceremony',backgroundMotion:data.m===1?'still':'animated'};
+    return {backgroundBlurMode:data.j===1?'auto':'manual',backgroundBlurEnabled:Number.isFinite(data.h)&&data.h>0,backgroundBlurAmount:normalizeBlurAmount(data.h),panelOpacity:normalizePanelOpacity(data.q),userName:typeof data.n==='string'?data.n:'',games,categories,goty:{gameId:data.w===undefined?null:ref(data.w),blurb:typeof data.b==='string'?data.b:'',yt:/^[A-Za-z0-9_-]{11}$/.test(data.yt||'')?data.yt:'',ys:audioStart(data.ys)},shaderPreset:Number(data.s),shaderPalettes:{[data.s]:palette},accentHex:palette.accent,fontColorHex:o.e||'#f0f0f0',fontPreset:typeof data.f==='string'?data.f:'default',customBgUrl:typeof data.u==='string'?data.u:'',isListView:data.l===1,presentationStyle:data.p===1?'showcase':data.p===2?'games':'ceremony',backgroundMotion:data.m===1?'still':'animated'};
 }
 function decodeSharePayload(payload){
     const json=typeof LZString!=='undefined'?LZString.decompressFromEncodedURIComponent(payload):decodeURIComponent(atob(payload));
@@ -4092,7 +4134,7 @@ function renderPicker(){const list=document.getElementById('picker-list');list.r
 function applyGamePicker(){if(pickerTarget==='goty'){gotyGameId=[...pickerSelection][0]||null;renderGotySlot();}else{const drop=pickerTarget.querySelector('.dropped-icons-container');const existing=Array.from(drop.querySelectorAll('.dropped-icon')).map(el=>el.dataset.gameId);const ids=[...existing.filter(id=>pickerSelection.has(id)),...[...pickerSelection].filter(id=>!existing.includes(id))];drop.replaceChildren();ids.forEach(id=>{const g=games.find(g=>g.id===id);if(g)appendGameToCategory(drop,g);});}saveAppState();document.getElementById('game-picker').close();clearTapSelection();}
 function downloadBackup(){const blob=new Blob([JSON.stringify({format:'game-awards-backup',version:1,state:getFullAppState()},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Game-Awards-2026-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function importBackup(file){if(!file)return;let before=null;try{const json=JSON.parse(await file.text());const data=json.state||json;if(!Array.isArray(data.games)||!Array.isArray(data.categories)||data.games.some(g=>!g||typeof g.id!=='string'||!/^game_[\w-]+$/.test(g.id)||typeof g.name!=='string'||typeof g.icon!=='string')||data.categories.some(c=>!c||typeof c.title!=='string'||!Array.isArray(c.gameIds)))throw Error('Invalid backup');if(new Set(data.games.map(g=>g.id)).size!==data.games.length)throw Error('Duplicate IDs');if(!confirm('Replace this page with the backup? You can undo this change.'))return;before=structuredClone(getFullAppState());rememberUndo('Backup imported');loadAppState(data);saveAppState();showToast('Backup imported');}catch(e){if(before){loadAppState(before);saveAppState();}showToast('Could not import this file. Choose a Game Awards JSON backup.');}finally{document.getElementById('backup-file').value='';}}
-function openPagePreview(){const state=JSON.stringify(getFullAppState()).replace(/</g,'\\u003c');const source=previewSource.replace('<head>','<head><script>window.__previewState='+state+';<\/script>');document.getElementById('page-preview-frame').srcdoc=source;document.getElementById('page-preview').showModal();}
+function openPagePreview(){if(gotyPlayerReady)gotyPlayer.pauseVideo();const state=JSON.stringify(getFullAppState()).replace(/</g,'\\u003c');const source=previewSource.replace('<head>','<head><script>window.__previewState='+state+';<\/script>');document.getElementById('page-preview-frame').srcdoc=source;document.getElementById('page-preview').showModal();}
 function applyPresentation(root=document){const container=root.querySelector('.container')||root;const goty=root.querySelector('#goty-section'),awards=root.querySelector('.awards-section'),list=root.querySelector('#game-list-container'),heading=root.querySelector('.shared-list-title');if(!awards)return;const phase=root.querySelector('#phase-2-section');if(phase){if(presentationStyle==='showcase'&&goty)phase.insertBefore(goty,phase.firstChild);else if(goty)root.querySelector('.awards-content')?.append(goty);}if(list){if(presentationStyle==='games'&&phase){if(heading)container.insertBefore(heading,phase);container.insertBefore(list,phase);}else{if(heading)container.append(heading);container.append(list);}}if(presentationStyle==='showcase')root.classList?.add('goty-revealed');root.querySelectorAll('.editor-only,#performance-debug,.category-pick').forEach(el=>el.remove());}
 const originalFinalize=finalizeSharedPresentation;
 finalizeSharedPresentation=function(){originalFinalize();applyPresentation(document);if(!window.__previewState){const use=button('Use these categories',useSharedCategories,'use-template-btn');use.title='Start a blank list with these categories and theme';document.querySelector('header').append(use);}if(presentationStyle==='showcase')document.body.classList.add('goty-revealed');};
@@ -4137,6 +4179,113 @@ document.addEventListener('DOMContentLoaded', () => {
         window.startShaderBackground();
     });
 });
+
+
+// GOTY soundtrack: configuration travels with the recap; playback is visitor-controlled.
+let gotyAudio={yt:'',ys:0}, gotyPlayer=null, gotyPlayerReady=false, audioGeneration=0, youtubeApiPromise=null;
+function audioStart(value){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(86400,Math.floor(n))):0;}
+function parseYoutubeId(value){
+    const text=value.trim();
+    if(/^[A-Za-z0-9_-]{11}$/.test(text))return text;
+    let url;try{url=new URL(text);}catch(_){return '';}
+    if(!['https:','http:'].includes(url.protocol))return '';
+    const host=url.hostname.toLowerCase(),parts=url.pathname.split('/').filter(Boolean);
+    let id='';
+    if(host==='youtu.be')id=parts[0]||'';
+    else if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','www.youtube-nocookie.com','youtube-nocookie.com'].includes(host)){
+        id=url.pathname==='/watch'?url.searchParams.get('v'):['embed','shorts','live'].includes(parts[0])?parts[1]:'';
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id||'')?id:'';
+}
+function destroyGotyPlayer(){
+    audioGeneration++;
+    gotyPlayer?.destroy();gotyPlayer=null;gotyPlayerReady=false;
+    const shell=document.getElementById('goty-player-shell');
+    shell.hidden=true;shell.replaceChildren();
+    const target=document.createElement('div');target.id='goty-youtube-player';shell.append(target);
+    document.getElementById('goty-audio-mute').textContent='Mute';
+}
+function setGotyAudio(config){
+    destroyGotyPlayer();
+    gotyAudio={yt:/^[A-Za-z0-9_-]{11}$/.test(config?.yt||'')?config.yt:'',ys:audioStart(config?.ys)};
+    const field=document.getElementById('goty-audio-url'),start=document.getElementById('goty-audio-start');
+    if(field)field.value=gotyAudio.yt?'https://www.youtube.com/watch?v='+gotyAudio.yt:'';
+    if(start)start.value=gotyAudio.ys;
+    document.getElementById('goty-audio').hidden=!gotyAudio.yt;
+    document.getElementById('goty-audio-link').href='https://www.youtube.com/watch?v='+gotyAudio.yt+'&t='+gotyAudio.ys+'s';
+    audioStatus('Optional GOTY soundtrack — press Play theme to listen.');
+}
+function saveGotyAudioSettings(){
+    const field=document.getElementById('goty-audio-url'),text=field.value.trim(),id=parseYoutubeId(text);
+    const error=document.getElementById('goty-audio-validation');
+    if(text&&!id){error.textContent='Enter a YouTube video link, or clear this field to remove the soundtrack.';field.setAttribute('aria-invalid','true');return false;}
+    error.textContent='';field.removeAttribute('aria-invalid');
+    setGotyAudio({yt:id,ys:document.getElementById('goty-audio-start').value});saveAppState();return true;
+}
+function audioStatus(text){document.getElementById('goty-audio-status').textContent=text;}
+function loadYoutubeApi(){
+    if(window.YT?.Player)return Promise.resolve();
+    if(youtubeApiPromise)return youtubeApiPromise;
+    youtubeApiPromise=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';
+        const timeout=setTimeout(()=>reject(new Error('YouTube took too long to load. Try Play theme again, or open on YouTube.')),12000);
+        window.onYouTubeIframeAPIReady=()=>{clearTimeout(timeout);resolve();};
+        script.onerror=()=>{clearTimeout(timeout);script.remove();reject(new Error('Could not connect to YouTube. Try again or open on YouTube.'));};
+        document.head.append(script);
+    }).catch(error=>{youtubeApiPromise=null;throw error;});
+    return youtubeApiPromise;
+}
+async function playGotyAudio(restart=false){
+    if(!gotyAudio.yt)return;
+    if(gotyPlayerReady){
+        if(restart)gotyPlayer.seekTo(gotyAudio.ys,true);
+        gotyPlayer.unMute();gotyPlayer.playVideo();
+        document.getElementById('goty-audio-mute').textContent='Mute';return;
+    }
+    if(gotyPlayer)return;
+    if(location.protocol==='file:'){
+        audioStatus('YouTube playback needs the hosted website or localhost. You can also open this track on YouTube.');return;
+    }
+    const generation=audioGeneration;
+    audioStatus('Loading soundtrack…');
+    try{
+        await loadYoutubeApi();
+        if(generation!==audioGeneration||gotyPlayer)return;
+        document.getElementById('goty-player-shell').hidden=false;
+        gotyPlayer=new YT.Player('goty-youtube-player',{
+            width:'100%',height:240,videoId:gotyAudio.yt,
+            playerVars:{playsinline:1,controls:1,start:gotyAudio.ys,origin:location.origin==='null'?undefined:location.origin},
+            events:{
+                onReady:event=>{
+                    if(generation!==audioGeneration)return;
+                    gotyPlayerReady=true;event.target.unMute();event.target.playVideo();
+                    audioStatus('If playback does not start, press Play theme or the video’s Play button.');
+                },
+                onStateChange:event=>{
+                    if(generation!==audioGeneration)return;
+                    if(event.data===1)audioStatus('Playing GOTY theme');
+                    else if(event.data===2)audioStatus('Soundtrack paused');
+                    else if(event.data===0)audioStatus('Soundtrack finished — press Play theme to play again.');
+                },
+                onAutoplayBlocked:()=>audioStatus('Press Play theme or the video’s Play button to start the soundtrack.'),
+                onError:event=>{
+                    if(generation!==audioGeneration)return;
+                    const messages={100:'This video is unavailable or private.',101:'This upload does not allow embedded playback. Choose another upload.',150:'This upload does not allow embedded playback. Choose another upload.',153:'YouTube could not identify this page. Try the hosted share page or open on YouTube.'};
+                    audioStatus(messages[event.data]||'YouTube could not play this video. Try another upload or open on YouTube.');
+                }
+            }
+        });
+    }catch(error){if(generation===audioGeneration)audioStatus(error.message);}
+}
+function pauseGotyAudio(){
+    if(gotyPlayerReady){gotyPlayer.pauseVideo();audioStatus('Soundtrack paused');}
+    else {destroyGotyPlayer();audioStatus('Playback cancelled. Press Play theme to try again.');}
+}
+function toggleGotyMute(){
+    if(!gotyPlayerReady)return;
+    const muted=gotyPlayer.isMuted();if(muted)gotyPlayer.unMute();else gotyPlayer.mute();
+    document.getElementById('goty-audio-mute').textContent=muted?'Mute':'Unmute';
+}
 
 // Capture the uninitialized document for isolated, non-destructive page previews.
 previewSource='<!DOCTYPE html>'+document.documentElement.outerHTML;
