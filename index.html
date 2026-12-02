@@ -1237,7 +1237,18 @@ body:not(.shared-view) #viewer-background { display:none; }
 .goty-audio-actions a { color:#aeb8cb;font:12px var(--ui-font);text-decoration:none; }
 .goty-audio-actions a:hover { color:var(--accent);text-decoration:underline; }
 #goty-audio-time { color:#8691a6;font:12px var(--ui-font); }
-#goty-audio-close { margin-left:auto;min-width:36px;font-size:20px; }
+#goty-audio-close { color:#aeb8cb; }
+.goty-audio-actions { width:fit-content;gap:8px; }
+#goty-audio-play { display:inline-flex;align-items:center;gap:8px;color:#bdc7d9;font-weight:400; }
+#goty-audio-play::before { content:'♪';color:var(--accent);font-size:16px; }
+#goty-audio-play[aria-pressed=true] { color:var(--accent); }
+.audio-more { position:relative; }
+.audio-more summary { list-style:none;cursor:pointer;color:#8995aa;min-width:36px;min-height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px; }
+.audio-more summary::-webkit-details-marker { display:none; }
+.audio-more summary:hover { background:#ffffff08; }
+.audio-more-panel { position:absolute;bottom:calc(100% + 6px);left:0;z-index:30;display:grid;gap:4px;min-width:185px;padding:10px 14px;background:#151a29;border:1px solid var(--ui-border);border-radius:12px;box-shadow:0 8px 24px #0005; }
+.audio-more-panel button,.audio-more-panel a { text-align:left;justify-content:flex-start; }
+@media(pointer:coarse) { .audio-more summary { min-height:44px;min-width:44px; } }
 /* Keep the playback surface out of the layout; visible controls remain beside the GOTY text. */
 #goty-player-shell { position:fixed;top:-10000px;left:-10000px;width:200px;height:200px;margin:0;pointer-events:none; }
 #goty-player-shell iframe { display:block;width:200px;height:200px;border:0; }
@@ -1456,13 +1467,18 @@ body:not(.shared-view) #viewer-background { display:none; }
                             <div id="goty-audio" hidden data-html2canvas-ignore="true">
                                 <div class="goty-audio-actions">
                                     <button type="button" id="goty-audio-play" onclick="toggleGotyAudio()">Preview audio</button>
-                                    <span id="goty-audio-time"></span>
-                                    <button type="button" id="goty-audio-mute" hidden onclick="toggleGotyMute()">Mute</button>
-                                    <a id="goty-audio-link" target="_blank" rel="noopener">YouTube ↗</a>
-                                    <button type="button" id="goty-audio-close" hidden aria-label="Stop soundtrack" onclick="destroyGotyPlayer();audioStatus('')">×</button>
+                                    <details class="audio-more">
+                                        <summary aria-label="Soundtrack options">•••</summary>
+                                        <div class="audio-more-panel">
+                                            <span id="goty-audio-time"></span>
+                                            <button type="button" id="goty-audio-mute" hidden onclick="toggleGotyMute()">Mute</button>
+                                            <a id="goty-audio-link" target="_blank" rel="noopener">Open on YouTube ↗</a>
+                                            <button type="button" id="goty-audio-close" hidden onclick="destroyGotyPlayer();audioStatus('');this.closest('details').open=false">Stop soundtrack</button>
+                                        </div>
+                                    </details>
                                 </div>
                                 <p id="goty-audio-status" role="status"></p>
-                                <div id="goty-player-shell" hidden><div id="goty-youtube-player"></div></div>
+                                
                             </div>
 
                         </div>
@@ -1510,6 +1526,7 @@ body:not(.shared-view) #viewer-background { display:none; }
 </select>
 <p id="background-status" role="status"></p></div></details>
 
+<div id="goty-player-shell" hidden><div id="goty-youtube-player"></div></div>
 <div id="toast" role="status" aria-live="polite">Link copied to clipboard!</div>
 
 <div id="image-export-modal" class="image-export-modal" role="dialog" aria-modal="true" aria-labelledby="image-export-heading" onclick="if(event.target === this) closeImageExportPreview()">
@@ -4190,7 +4207,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 // GOTY soundtrack: configuration travels with the recap; playback is visitor-controlled.
-let gotyAudio={yt:'',ys:0}, gotyPlayer=null, gotyPlayerReady=false, gotyAudioPlaying=false, audioGeneration=0, youtubeApiPromise=null;
+let gotyAudio={yt:'',ys:0}, gotyPlayer=null, gotyPlayerReady=false, gotyAudioPlaying=false, audioGeneration=0, youtubeApiPromise=null, audioPreparing=null, audioPlayRequested=false, audioRestartRequested=false;
 function audioStart(value){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(86400,Math.floor(n))):0;}
 function parseYoutubeId(value){
     const text=value.trim();
@@ -4215,14 +4232,17 @@ function youtubeStartTime(value){
 }
 function syncGotyAudioButton(){
     const button=document.getElementById('goty-audio-play');
-    if(button)button.textContent=gotyAudioPlaying?'Pause':isSharedView?'Play soundtrack':'Preview audio';
+    if(button){
+        button.textContent=gotyAudioPlaying?'Pause soundtrack':audioPlayRequested?'Cancel audio':isSharedView?'Play soundtrack':'Preview audio';
+        button.setAttribute('aria-pressed',String(gotyAudioPlaying));
+    }
 }
 function toggleGotyAudio(){
-    if(gotyAudioPlaying)pauseGotyAudio();
+    if(gotyAudioPlaying||audioPlayRequested)pauseGotyAudio();
     else playGotyAudio();
 }
 function destroyGotyPlayer(){
-    audioGeneration++;
+    audioGeneration++;audioPlayRequested=false;audioRestartRequested=false;audioPreparing=null;
     gotyPlayer?.destroy();gotyPlayer=null;gotyPlayerReady=false;gotyAudioPlaying=false;syncGotyAudioButton();
     const shell=document.getElementById('goty-player-shell');
     shell.hidden=true;shell.replaceChildren();
@@ -4242,6 +4262,7 @@ function setGotyAudio(config){
     document.getElementById('goty-audio').hidden=!gotyAudio.yt;
     document.getElementById('goty-audio-link').href='https://www.youtube.com/watch?v='+gotyAudio.yt+'&t='+gotyAudio.ys+'s';
     audioStatus('');
+    if(window.appStateReady)prepareGotyAudio();
 }
 function saveGotyAudioSettings(){
     const field=document.getElementById('goty-audio-url'),text=field.value.trim(),id=parseYoutubeId(text);
@@ -4263,64 +4284,100 @@ function loadYoutubeApi(){
     }).catch(error=>{youtubeApiPromise=null;throw error;});
     return youtubeApiPromise;
 }
-async function playGotyAudio(restart=false){
+// Preparing only cues the track. No play/seek calls occur before explicit intent.
+function startRequestedGotyAudio(){
+    if(!audioPlayRequested||!gotyPlayerReady)return;
+    if(audioRestartRequested)gotyPlayer.seekTo(gotyAudio.ys,true);
+    audioRestartRequested=false;
+    gotyPlayer.unMute();gotyPlayer.playVideo();
+    document.getElementById('goty-audio-mute').textContent='Mute';
+}
+function playGotyAudio(restart=false){
     if(!gotyAudio.yt)return;
-    if(gotyPlayerReady){
-        if(restart)gotyPlayer.seekTo(gotyAudio.ys,true);
-        gotyPlayer.unMute();gotyPlayer.playVideo();
-        document.getElementById('goty-audio-mute').textContent='Mute';return;
-    }
-    if(gotyPlayer)return;
+    audioPlayRequested=true;audioRestartRequested=restart;syncGotyAudioButton();
+    audioStatus('Starting soundtrack…');
+    if(gotyPlayerReady){startRequestedGotyAudio();return;}
+    prepareGotyAudio();
+}
+function prepareGotyAudio(){
+    if(!gotyAudio.yt||gotyPlayerReady)return Promise.resolve();
+    if(audioPreparing)return audioPreparing;
     if(location.protocol==='file:'){
-        audioStatus('YouTube playback needs the hosted website or localhost. You can also open this track on YouTube.');return;
+        if(audioPlayRequested){audioPlayRequested=false;syncGotyAudioButton();audioStatus('Open the hosted page to listen, or use Open on YouTube.');}
+        return Promise.resolve();
     }
     const generation=audioGeneration;
-    audioStatus('Loading soundtrack…');
-    try{
-        await loadYoutubeApi();
-        if(generation!==audioGeneration||gotyPlayer)return;
-        document.getElementById('goty-player-shell').hidden=false;
-        document.getElementById('goty-audio-close').hidden=false;
-        gotyPlayer=new YT.Player('goty-youtube-player',{
-            width:200,height:200,videoId:gotyAudio.yt,
-            playerVars:{playsinline:1,controls:1,start:gotyAudio.ys,origin:location.origin==='null'?undefined:location.origin},
-            events:{
-                onReady:event=>{
-                    if(generation!==audioGeneration)return;
-                    gotyPlayerReady=true;
-                    const frame=event.target.getIframe();
-                    frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');
-                    document.getElementById('goty-audio-mute').hidden=false;
-                    document.getElementById('goty-audio-close').hidden=false;
-                    event.target.unMute();event.target.playVideo();
-                    audioStatus('If playback does not start, press Play soundtrack again.');
-                },
-                onStateChange:event=>{
-                    if(generation!==audioGeneration)return;
-                    gotyAudioPlaying=event.data===1;syncGotyAudioButton();
-                    if(event.data===1)audioStatus('');
-                    else if(event.data===2)audioStatus('');
-                    else if(event.data===0)audioStatus('Soundtrack finished — press Play soundtrack to play again.');
-                },
-                onAutoplayBlocked:()=>audioStatus('Press Play soundtrack again to start the soundtrack.'),
-                onError:event=>{
-                    if(generation!==audioGeneration)return;
-                    const messages={100:'This video is unavailable or private.',101:'This upload does not allow embedded playback. Choose another upload.',150:'This upload does not allow embedded playback. Choose another upload.',153:'YouTube could not identify this page. Try the hosted share page or open on YouTube.'};
-                    audioStatus(messages[event.data]||'YouTube could not play this video. Try another upload or open on YouTube.');
+    audioPreparing=(async()=>{
+        try{
+            await loadYoutubeApi();
+            if(generation!==audioGeneration||gotyPlayer)return;
+            document.getElementById('goty-player-shell').hidden=false;
+            gotyPlayer=new YT.Player('goty-youtube-player',{
+                width:200,height:200,
+                playerVars:{autoplay:0,playsinline:1,controls:1,origin:location.origin==='null'?undefined:location.origin},
+                events:{
+                    onReady:event=>{
+                        if(generation!==audioGeneration)return;
+                        gotyPlayerReady=true;
+                        const frame=event.target.getIframe();
+                        frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');
+                        event.target.cueVideoById({videoId:gotyAudio.yt,startSeconds:gotyAudio.ys});
+                        document.getElementById('goty-audio-mute').hidden=false;
+                        document.getElementById('goty-audio-close').hidden=false;
+                        startRequestedGotyAudio();
+                    },
+                    onStateChange:event=>{
+                        if(generation!==audioGeneration)return;
+                        // Enforce silence if a delayed player event arrives after cancellation.
+                        if(event.data===1&&!audioPlayRequested){event.target.pauseVideo();return;}
+                        gotyAudioPlaying=event.data===1;
+                        if([0,2].includes(event.data))audioPlayRequested=false;
+                        syncGotyAudioButton();
+                        if([0,1,2].includes(event.data))audioStatus('');
+                    },
+                    onAutoplayBlocked:()=>{
+                        if(generation!==audioGeneration)return;
+                        audioPlayRequested=false;syncGotyAudioButton();audioStatus('Tap Play soundtrack to start audio.');
+                    },
+                    onError:event=>{
+                        if(generation!==audioGeneration)return;
+                        const messages={100:'This video is unavailable or private.',101:'This upload blocks embedded playback. Choose another upload.',150:'This upload blocks embedded playback. Choose another upload.',153:'YouTube could not identify this page. Try the hosted page or open on YouTube.'};
+                        const message=messages[event.data]||'Could not play this soundtrack. Try another upload or open on YouTube.';
+                        const requested=audioPlayRequested;destroyGotyPlayer();
+                        if(requested||!isSharedView)audioStatus(message);
+                    }
                 }
+            });
+        }catch(error){
+            if(generation===audioGeneration){
+                const requested=audioPlayRequested;audioPlayRequested=false;syncGotyAudioButton();
+                if(requested)audioStatus(error.message);
             }
-        });
-    }catch(error){if(generation===audioGeneration)audioStatus(error.message);}
+        }finally{if(generation===audioGeneration)audioPreparing=null;}
+    })();
+    return audioPreparing;
 }
 function pauseGotyAudio(){
-    if(gotyPlayerReady){gotyPlayer.pauseVideo();gotyAudioPlaying=false;syncGotyAudioButton();audioStatus('');}
-    else {destroyGotyPlayer();audioStatus('Playback cancelled. Press Play soundtrack to try again.');}
+    audioPlayRequested=false;audioRestartRequested=false;
+    if(gotyPlayerReady)gotyPlayer.pauseVideo();
+    gotyAudioPlaying=false;syncGotyAudioButton();audioStatus('');
 }
 function toggleGotyMute(){
     if(!gotyPlayerReady)return;
     const muted=gotyPlayer.isMuted();if(muted)gotyPlayer.unMute();else gotyPlayer.mute();
     document.getElementById('goty-audio-mute').textContent=muted?'Mute':'Unmute';
 }
+
+
+document.addEventListener('DOMContentLoaded',()=>{
+    syncGotyAudioButton();
+    // Warm up after first paint; ordinary clicks may accelerate preparation, never playback.
+    const prepare=()=>{if(window.appStateReady)prepareGotyAudio();};
+    if(window.requestIdleCallback)window.requestIdleCallback(prepare,{timeout:2000});
+    else setTimeout(prepare,1000);
+    document.addEventListener('click',prepare,{passive:true});
+    document.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')prepare();},{passive:true});
+});
 
 // Capture the uninitialized document for isolated, non-destructive page previews.
 previewSource='<!DOCTYPE html>'+document.documentElement.outerHTML;
