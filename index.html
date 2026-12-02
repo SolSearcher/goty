@@ -1237,18 +1237,20 @@ body:not(.shared-view) #viewer-background { display:none; }
 .goty-audio-actions a { color:#aeb8cb;font:12px var(--ui-font);text-decoration:none; }
 .goty-audio-actions a:hover { color:var(--accent);text-decoration:underline; }
 #goty-audio-time { color:#8691a6;font:12px var(--ui-font); }
-#goty-audio-close { color:#aeb8cb; }
 .goty-audio-actions { width:fit-content;gap:8px; }
 #goty-audio-play { display:inline-flex;align-items:center;gap:8px;color:#bdc7d9;font-weight:400; }
 #goty-audio-play::before { content:'♪';color:var(--accent);font-size:16px; }
 #goty-audio-play[aria-pressed=true] { color:var(--accent); }
-.audio-more { position:relative; }
-.audio-more summary { list-style:none;cursor:pointer;color:#8995aa;min-width:36px;min-height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px; }
-.audio-more summary::-webkit-details-marker { display:none; }
-.audio-more summary:hover { background:#ffffff08; }
-.audio-more-panel { position:absolute;bottom:calc(100% + 6px);left:0;z-index:30;display:grid;gap:4px;min-width:185px;padding:10px 14px;background:#151a29;border:1px solid var(--ui-border);border-radius:12px;box-shadow:0 8px 24px #0005; }
-.audio-more-panel button,.audio-more-panel a { text-align:left;justify-content:flex-start; }
-@media(pointer:coarse) { .audio-more summary { min-height:44px;min-width:44px; } }
+body:not(.shared-view) #goty-audio-play { display:none; }
+.audio-create-row { display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px; }
+.goty-audio-settings .audio-create-row input { flex:1 1 220px;min-width:0;width:auto;margin:0; }
+.audio-create-row button { flex:0 0 auto;min-height:40px;padding:8px 0;background:none;border:0;box-shadow:none;color:var(--accent);font:500 13px var(--ui-font);text-transform:none; }
+.audio-create-row button:disabled { opacity:.4;cursor:default; }
+#goty-audio-clear { display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;color:#96a3b9; }
+#goty-audio-clear:hover { color:#ffacb6; }
+.audio-create-row a { color:#aeb8cb;text-decoration:none;font:12px var(--ui-font); }
+#goty-audio-time { display:block;margin-top:6px; }
+body:not(.shared-view) #goty-audio:has(#goty-audio-status:empty) { margin:0; }
 /* Keep the playback surface out of the layout; visible controls remain beside the GOTY text. */
 #goty-player-shell { position:fixed;top:-10000px;left:-10000px;width:200px;height:200px;margin:0;pointer-events:none; }
 #goty-player-shell iframe { display:block;width:200px;height:200px;border:0; }
@@ -1460,22 +1462,20 @@ body:not(.shared-view) #viewer-background { display:none; }
                             <details class="goty-audio-settings editor-only">
                                 <summary>Soundtrack <span>optional</span></summary>
                                 <label class="audio-sr-only" for="goty-audio-url">YouTube soundtrack link</label>
-                                <input id="goty-audio-url" type="url" placeholder="Paste a YouTube link…" onchange="saveGotyAudioSettings()" aria-describedby="goty-audio-help goty-audio-validation">
-                                <p id="goty-audio-help">Include a timestamp in the link to choose where it starts.</p>
+                                <div class="audio-create-row">
+                                    <input id="goty-audio-url" type="url" placeholder="Paste a YouTube link…" onchange="saveGotyAudioSettings()" aria-describedby="goty-audio-help goty-audio-validation">
+                                    <button type="button" id="goty-audio-preview" onclick="toggleGotyAudio()">Preview audio</button>
+                                    <button type="button" id="goty-audio-clear" onclick="clearGotyAudio()" aria-label="Remove soundtrack" title="Remove soundtrack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
+                                    <a id="goty-audio-link" hidden target="_blank" rel="noopener">YouTube ↗</a>
+                                </div>
+                                <span id="goty-audio-time"></span>
+                                <p id="goty-audio-help">Include a timestamp to choose where it starts. The soundtrack loops from there.</p>
                                 <p id="goty-audio-validation" role="status"></p>
                             </details>
                             <div id="goty-audio" hidden data-html2canvas-ignore="true">
                                 <div class="goty-audio-actions">
                                     <button type="button" id="goty-audio-play" onclick="toggleGotyAudio()">Preview audio</button>
-                                    <details class="audio-more">
-                                        <summary aria-label="Soundtrack options">•••</summary>
-                                        <div class="audio-more-panel">
-                                            <span id="goty-audio-time"></span>
-                                            <button type="button" id="goty-audio-mute" hidden onclick="toggleGotyMute()">Mute</button>
-                                            <a id="goty-audio-link" target="_blank" rel="noopener">Open on YouTube ↗</a>
-                                            <button type="button" id="goty-audio-close" hidden onclick="destroyGotyPlayer();audioStatus('');this.closest('details').open=false">Stop soundtrack</button>
-                                        </div>
-                                    </details>
+
                                 </div>
                                 <p id="goty-audio-status" role="status"></p>
                                 
@@ -4231,10 +4231,12 @@ function youtubeStartTime(value){
     return match&&raw?audioStart(Number(match[1]||0)*3600+Number(match[2]||0)*60+Number(match[3]||0)):0;
 }
 function syncGotyAudioButton(){
-    const button=document.getElementById('goty-audio-play');
-    if(button){
-        button.textContent=gotyAudioPlaying?'Pause soundtrack':audioPlayRequested?'Cancel audio':isSharedView?'Play soundtrack':'Preview audio';
+    for(const id of ['goty-audio-play','goty-audio-preview']){
+        const button=document.getElementById(id);
+        if(!button)continue;
+        button.textContent=gotyAudioPlaying?'Pause soundtrack':audioPlayRequested?'Cancel audio':id==='goty-audio-preview'?'Preview audio':'Play soundtrack';
         button.setAttribute('aria-pressed',String(gotyAudioPlaying));
+        button.disabled=!gotyAudio.yt;
     }
 }
 function toggleGotyAudio(){
@@ -4247,9 +4249,6 @@ function destroyGotyPlayer(){
     const shell=document.getElementById('goty-player-shell');
     shell.hidden=true;shell.replaceChildren();
     const target=document.createElement('div');target.id='goty-youtube-player';shell.append(target);
-    document.getElementById('goty-audio-mute').textContent='Mute';
-    document.getElementById('goty-audio-mute').hidden=true;
-    document.getElementById('goty-audio-close').hidden=true;
 }
 function setGotyAudio(config){
     destroyGotyPlayer();
@@ -4260,9 +4259,17 @@ function setGotyAudio(config){
     document.getElementById('goty-audio-time').textContent=gotyAudio.ys?'from '+minutes+':'+seconds:'';
     syncGotyAudioButton();
     document.getElementById('goty-audio').hidden=!gotyAudio.yt;
+    document.getElementById('goty-audio-link').hidden=!gotyAudio.yt;
     document.getElementById('goty-audio-link').href='https://www.youtube.com/watch?v='+gotyAudio.yt+'&t='+gotyAudio.ys+'s';
     audioStatus('');
     if(window.appStateReady)prepareGotyAudio();
+}
+function clearGotyAudio(){
+    setGotyAudio(null);
+    const field=document.getElementById('goty-audio-url');
+    field.removeAttribute('aria-invalid');
+    document.getElementById('goty-audio-validation').textContent='';
+    saveAppState();
 }
 function saveGotyAudioSettings(){
     const field=document.getElementById('goty-audio-url'),text=field.value.trim(),id=parseYoutubeId(text);
@@ -4290,7 +4297,6 @@ function startRequestedGotyAudio(){
     if(audioRestartRequested)gotyPlayer.seekTo(gotyAudio.ys,true);
     audioRestartRequested=false;
     gotyPlayer.unMute();gotyPlayer.playVideo();
-    document.getElementById('goty-audio-mute').textContent='Mute';
 }
 function playGotyAudio(restart=false){
     if(!gotyAudio.yt)return;
@@ -4322,14 +4328,18 @@ function prepareGotyAudio(){
                         const frame=event.target.getIframe();
                         frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');
                         event.target.cueVideoById({videoId:gotyAudio.yt,startSeconds:gotyAudio.ys});
-                        document.getElementById('goty-audio-mute').hidden=false;
-                        document.getElementById('goty-audio-close').hidden=false;
                         startRequestedGotyAudio();
                     },
                     onStateChange:event=>{
                         if(generation!==audioGeneration)return;
                         // Enforce silence if a delayed player event arrives after cancellation.
                         if(event.data===1&&!audioPlayRequested){event.target.pauseVideo();return;}
+                        if(event.data===0&&audioPlayRequested){
+                            // Repeat from the link's timestamp, including editor previews.
+                            event.target.seekTo(gotyAudio.ys,true);
+                            event.target.playVideo();
+                            return;
+                        }
                         gotyAudioPlaying=event.data===1;
                         if([0,2].includes(event.data))audioPlayRequested=false;
                         syncGotyAudioButton();
@@ -4361,11 +4371,6 @@ function pauseGotyAudio(){
     audioPlayRequested=false;audioRestartRequested=false;
     if(gotyPlayerReady)gotyPlayer.pauseVideo();
     gotyAudioPlaying=false;syncGotyAudioButton();audioStatus('');
-}
-function toggleGotyMute(){
-    if(!gotyPlayerReady)return;
-    const muted=gotyPlayer.isMuted();if(muted)gotyPlayer.unMute();else gotyPlayer.mute();
-    document.getElementById('goty-audio-mute').textContent=muted?'Mute':'Unmute';
 }
 
 
