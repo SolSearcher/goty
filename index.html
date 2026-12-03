@@ -838,6 +838,9 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
             justify-content: center; align-content: flex-start; padding: 20px 14px 16px; margin: 0; min-width: 0;
             background: rgba(0,0,0,0.18); border: 1px solid var(--border);
         }
+        .export-render-root .game-title-block { align-items: center; }
+        .export-render-root .game-meta-badges { justify-content: center; }
+        .export-render-root .award-game-title + .game-meta-badges { margin-top: 6px; }
         .export-render-root .game-info { flex-direction: column; min-width: 0; gap: 10px; text-align: center; }
         .export-render-root .game-note-display { display: block; margin-top: 2px; padding: 10px 12px; font-size: 13px; }
         .export-render-root .game-icon-wrapper { width: fit-content; max-width: 150px; cursor: default; }
@@ -3109,6 +3112,17 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
             if (clonedFields[index]) clonedFields[index].value = field.value;
         });
 
+        const gamesById = new Map(games.map(game => [game.id, game]));
+        clone.querySelectorAll('.game-item, .dropped-game-wrapper, #goty-drop-slot').forEach(card => {
+            const gameId = card.id === 'goty-drop-slot' ? gotyGameId : card.dataset.gameId;
+            const game = gamesById.get(gameId);
+            const title = card.querySelector('.game-title-text, .award-game-title');
+            if (!game || !title) return;
+
+            title.parentElement.querySelector('.game-meta-badges')?.remove();
+            title.insertAdjacentHTML('afterend', gameMetaBadgesHtml(game, true));
+        });
+
         const displayName = clone.querySelector('#name-display');
         if (displayName) displayName.textContent = document.getElementById('user-name-input').value.trim() || 'Anonymous';
 
@@ -3583,6 +3597,19 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
         return game.ratingStyle === 'icon' ? ratingIcon(game.rating) : `${game.rating}/10`;
     }
 
+    function gameMetaBadgesHtml(game, showNumericScore = false) {
+        const badges = [];
+        if (game.finished) badges.push('<span class="finished-badge">✅ Finished</span>');
+        if (hasGameRating(game)) {
+            const score = `${game.rating}/10`;
+            const label = showNumericScore && game.ratingStyle === 'icon'
+                ? `${ratingIcon(game.rating)} ${score}`
+                : ratingBadgeText(game);
+            badges.push(`<span class="rating-badge" title="Rated ${game.rating} out of 10">${label}</span>`);
+        }
+        return badges.length ? `<span class="game-meta-badges">${badges.join('')}</span>` : '';
+    }
+
     function openRatingModal(gameId) {
         if (isSharedView) return;
         const game = games.find(g => g.id === gameId);
@@ -3748,17 +3775,12 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
             const hasRating = hasGameRating(g);
             const ratingButtonClass = hasRating ? 'rate-toggle-btn active' : 'rate-toggle-btn';
             const ratingButtonText = hasRating ? `⭐ ${g.rating}/10` : '⭐ Rate';
-            const badges = [
-                g.finished ? '<span class="finished-badge">✅ Finished</span>' : '',
-                hasRating ? `<span class="rating-badge" title="Rated ${g.rating} out of 10">${ratingBadgeText(g)}</span>` : ''
-            ].filter(Boolean).join('');
-
             let innerContent = `
                 <div class="game-info">
                     <div class="game-icon-wrapper" onclick="${clickAction}"><img src="${escapeHtml(g.icon)}" class="game-icon" onerror="this.onerror=null; this.src='https://placehold.co/150x200/2a2a2a/bb86fc?text=${encodeURIComponent(g.name.substring(0,2).toUpperCase())}';">${sharedInfoButton}</div>
                     <div class="game-title-block">
                         <span class="game-title-text">${escapeHtml(g.name)}</span>
-                        ${badges ? `<span class="game-meta-badges">${badges}</span>` : ''}
+                        ${gameMetaBadgesHtml(g)}
                     </div>
                 </div>
             `;
