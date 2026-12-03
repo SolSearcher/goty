@@ -120,8 +120,8 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
             color-scheme: dark;
             --browser-chrome-color: #3d245d;
             --text-color: #f0f0f0;
-            --accent: #dd80ff;
-            --accent-glow: rgba(221, 128, 255, 0.4);
+            --accent: #e29ffe;
+            --accent-glow: #e29ffe66;
             --border: rgba(255, 255, 255, 0.12);
             --bg-glass: rgba(15, 15, 22, 0.28);
             --element-glass: rgba(0, 0, 0, 0.22);
@@ -1077,7 +1077,7 @@ body.shared-view .shared-review-copy .game-note-display::before { content: none;
 </style>
 
 <style id="stable-background-and-opacity">
-:root { --panel-opacity:.28; }
+:root { --panel-opacity:.60; }
 body { position:relative; isolation:isolate; min-height:100vh; min-height:100svh; background-image:none!important; }
 #page-background { position:fixed; top:0; left:0; width:100%; height:100vh; height:100lvh; z-index:0; pointer-events:none; overflow:hidden; contain:strict; background:var(--browser-chrome-color); }
 #page-background #shader-bg,#image-background { position:absolute; inset:0; width:100%; height:100%; }
@@ -1123,7 +1123,7 @@ body:not(.phase-2-unlocked):not(.shared-view) .phase-divider { display:none; }
 }
 </style>
 <style id="background-blur-controls">
-:root { --background-blur-filter:none; }
+:root { --background-blur-filter:blur(7px); }
 .background-blur-setting { margin:0 0 18px; padding:16px; border:1px solid var(--ui-border); border-radius:16px; }
 .background-blur-setting .blur-toggle { display:flex; align-items:center; gap:10px; font:500 14px var(--ui-font); }
 .blur-toggle input { width:18px; height:18px; margin:0; accent-color:var(--accent); }
@@ -1370,10 +1370,10 @@ body:not(.shared-view) #goty-audio:has(#goty-audio-status:empty) { margin:0; }
 
         <div class="theme-option-group">
             <span class="theme-option-label">Fine Color Controls</span>
-            <div class="opacity-setting"><label for="panel-opacity">Panel background opacity <output id="panel-opacity-value" for="panel-opacity">28%</output></label><input id="panel-opacity" type="range" min="0" max="100" value="28" oninput="setPanelOpacity(Number(this.value))"><div class="opacity-presets" role="group" aria-label="Panel opacity presets"><button type="button" onclick="setPanelOpacity(28)">Light · 28%</button><button type="button" onclick="setPanelOpacity(50)">Balanced · 50%</button><button type="button" onclick="setPanelOpacity(89)">Dark · 89%</button><button type="button" onclick="setPanelOpacity(100)">Solid</button></div><p>Lower opacity lets more of the background show through.</p></div>
+            <div class="opacity-setting"><label for="panel-opacity">Panel background opacity <output id="panel-opacity-value" for="panel-opacity">60%</output></label><input id="panel-opacity" type="range" min="0" max="100" value="60" oninput="setPanelOpacity(Number(this.value))"><div class="opacity-presets" role="group" aria-label="Panel opacity presets"><button type="button" onclick="setPanelOpacity(28)">Light · 28%</button><button type="button" onclick="setPanelOpacity(60)">Balanced · 60%</button><button type="button" onclick="setPanelOpacity(89)">Dark · 89%</button><button type="button" onclick="setPanelOpacity(100)">Solid</button></div><p>Lower opacity lets more of the background show through.</p></div>
             <div class="theme-scroll-row">
                 <div class="color-picker-card">
-                    <input type="color" id="accent-color-picker" class="color-picker-input-circle" value="#dd80ff" oninput="setAccentColor(this.value)">
+                    <input type="color" id="accent-color-picker" class="color-picker-input-circle" value="#e29ffe" oninput="setAccentColor(this.value)">
                     <span class="color-picker-label">Accent &amp; Glow Color</span>
                 </div>
                 <div class="color-picker-card">
@@ -1381,22 +1381,22 @@ body:not(.shared-view) #goty-audio:has(#goty-audio-status:empty) { margin:0; }
                     <span class="color-picker-label">General Text Color</span>
                 </div>
                 <div class="color-picker-card">
-                    <input type="color" id="shader-color-picker" class="color-picker-input-circle" value="#2ed4ff" oninput="setCustomTint(this.value)">
-                    <span class="color-picker-label" id="shader-color-1-label">Square Glow</span>
+                    <input type="color" id="shader-color-picker" class="color-picker-input-circle" value="#b832dc" oninput="setCustomTint(this.value)">
+                    <span class="color-picker-label" id="shader-color-1-label">Balatro Purple</span>
                 </div>
                 <div class="color-picker-card">
-                    <input type="color" id="shader-color-2-picker" class="color-picker-input-circle" value="#eb33d1" oninput="setShaderColor2(this.value)">
-                    <span class="color-picker-label" id="shader-color-2-label">Cloud Blue</span>
+                    <input type="color" id="shader-color-2-picker" class="color-picker-input-circle" value="#420580" oninput="setShaderColor2(this.value)">
+                    <span class="color-picker-label" id="shader-color-2-label">Deep Purple</span>
                 </div>
                 <div class="color-picker-card">
-                    <input type="color" id="shader-bg-color-picker" class="color-picker-input-circle" value="#06134d" oninput="setShaderBgColor(this.value)">
-                    <span class="color-picker-label" id="shader-color-3-label">Night Sky</span>
+                    <input type="color" id="shader-bg-color-picker" class="color-picker-input-circle" value="#210745" oninput="setShaderBgColor(this.value)">
+                    <span class="color-picker-label" id="shader-color-3-label">Ink Black</span>
                 </div>
             </div>
         </div>
         <div class="advanced-settings"><div class="background-blur-setting">
-<label class="blur-toggle"><input id="background-blur-enabled" type="checkbox" onchange="setBackgroundBlur(this.checked,backgroundBlurAmount)" aria-describedby="background-blur-warning"> Background blur</label>
-<div class="blur-amount-row"><label for="background-blur-amount">Blur amount <output id="background-blur-value" for="background-blur-amount">6 px</output></label><input id="background-blur-amount" type="range" min="1" max="16" step="1" value="6" disabled oninput="setBackgroundBlur(backgroundBlurEnabled,Number(this.value))" aria-describedby="background-blur-warning"></div>
+<label class="blur-toggle"><input id="background-blur-enabled" type="checkbox" checked onchange="setBackgroundBlur(this.checked,backgroundBlurAmount)" aria-describedby="background-blur-warning"> Background blur</label>
+<div class="blur-amount-row"><label for="background-blur-amount">Blur amount <output id="background-blur-value" for="background-blur-amount">7 px</output></label><input id="background-blur-amount" type="range" min="1" max="16" step="1" value="7" oninput="setBackgroundBlur(backgroundBlurEnabled,Number(this.value))" aria-describedby="background-blur-warning"></div>
 <p id="background-blur-mode" role="status"></p><button id="background-blur-defaults" type="button" onclick="useShaderBlurDefaults()">Use shader defaults</button>
 <p id="background-blur-warning">Blur can reduce scrolling smoothness and increase GPU use. Higher amounts may cost more. Shader FPS controls do not limit blur work. Turn blur off for best performance.</p>
 </div><label for="background-motion">Background motion <select id="background-motion" onchange="backgroundMotion=this.value;saveAppState()"><option value="animated">Animated</option><option value="still">Still</option></select></label>
@@ -1624,18 +1624,11 @@ body:not(.shared-view) #goty-audio:has(#goty-audio-status:empty) { margin:0; }
     const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
     let activeFontPreset = 'default';
     let activeShaderPreset = 0;
-    let activeShaderTintHex = '#611fb8';
-    let activeShaderTintRgb = [0.380, 0.122, 0.722];
-    let activeShaderColor2Hex = '#2e0a6b';
-    let activeShaderColor2Rgb = [0.180, 0.039, 0.420];
-    let activeShaderBgHex = '#0f031f';
-    let activeShaderBgRgb = [0.059, 0.012, 0.122];
-    let activeAccentHex = '#b98aff';
     let activeFontColorHex = '#f0f0f0';
     let activeCustomBgUrl = '';
 
     const SHADER_DEFAULT_PALETTES = {
-        0: { color1: '#611fb8', color2: '#2e0a6b', color3: '#0f031f', accent: '#b98aff', labels: ['Balatro Purple', 'Deep Purple', 'Ink Black'] },
+        0: { color1: '#b832dc', color2: '#420580', color3: '#210745', accent: '#e29ffe', labels: ['Balatro Purple', 'Deep Purple', 'Ink Black'] },
         1: { color1: '#1da8ff', color2: '#0d5ca8', color3: '#020b16', accent: '#42bdff', labels: ['Square Glow', 'Cloud Blue', 'Night Sky'] },
         3: { color1: '#9b51e0', color2: '#03dac6', color3: '#0b0c16', accent: '#bb86fc', labels: ['Image Tint', 'Overlay Accent', 'Fallback Color'] },
         4: { color1: '#f6b72d', color2: '#8e98a6', color3: '#090b0e', accent: '#ffc857', labels: ['Gold Lights', 'Metal Highlight', 'Street Void'] },
@@ -1649,6 +1642,11 @@ body:not(.shared-view) #goty-audio:has(#goty-audio-status:empty) { margin:0; }
         emerald: { color1: '#3de6a7', color2: '#b8ff5a', color3: '#061f1a', accent: '#69f0c0', font: '#effff8' },
         mono: { color1: '#f2f2f2', color2: '#8c94a3', color3: '#111319', accent: '#d7dbe2', font: '#ffffff' }
     };
+    let { color1: activeShaderTintHex, color2: activeShaderColor2Hex, color3: activeShaderBgHex, accent: activeAccentHex } = SHADER_DEFAULT_PALETTES[0];
+    let activeShaderTintRgb = hexToRgbNormalized(activeShaderTintHex);
+    let activeShaderColor2Rgb = hexToRgbNormalized(activeShaderColor2Hex);
+    let activeShaderBgRgb = hexToRgbNormalized(activeShaderBgHex);
+
     const cloneShaderDefaults = () => Object.fromEntries(Object.entries(SHADER_DEFAULT_PALETTES).map(([key, value]) => [key, { ...value, labels: [...value.labels] }]));
     let shaderPalettes = cloneShaderDefaults();
 
@@ -2931,7 +2929,7 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
     function loadFromLocalStorage() { try { const saved = localStorage.getItem("goty_app_data"); if(saved) loadAppState(JSON.parse(saved)); else initDefaultState(); } catch (_) { initDefaultState(); setSaveStatus('Storage unavailable — download a backup', true); } }
 
     function initDefaultState() {
-        uxLoading = true; presentationStyle = "games"; backgroundMotion = "animated"; setPanelOpacity(28, false); backgroundBlurMode='auto'; setBackgroundBlur(false,6,false);
+        uxLoading = true; presentationStyle = "games"; backgroundMotion = "animated"; setPanelOpacity(DEFAULT_PANEL_OPACITY, false); backgroundBlurMode='auto'; setBackgroundBlur(true, DEFAULT_BLUR_AMOUNT, false);
         setGotyAudio(null);
         games = []; gotyGameId = null; document.getElementById("goty-blurb-input").value = "";
         document.getElementById("category-grid").innerHTML = "";
@@ -2981,7 +2979,7 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
             };
         }
         setThemeFont(data.fontPreset || 'default'); setCustomBgUrl(data.customBgUrl || ''); setShaderPreset(requestedShader);
-        setAccentColor(data.accentHex || '#bb86fc'); setFontColor(data.fontColorHex || '#f0f0f0');
+        setAccentColor(data.accentHex || activeAccentHex); setFontColor(data.fontColorHex || '#f0f0f0');
 
         if(data.goty) {
             gotyGameId = data.goty.gameId || null;
@@ -3917,6 +3915,9 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
 
 <script>
 // Share schema v2: keep these category codes stable for existing links.
+// Compact v2 links omit values relative to the original theme defaults.
+const SHARE_V2_BALATRO_PALETTE = { color1: '#611fb8', color2: '#2e0a6b', color3: '#0f031f', accent: '#b98aff' };
+const SHARE_V2_PANEL_OPACITY = 28;
 const SHARE_CATEGORY_NAMES = ['Best Music','Best Story','Best Visuals','Biggest Surprise','Most Fun Gameplay'];
 let sharedSourceState = null;
 function standardGameArt(name, steamId) {
@@ -3953,12 +3954,13 @@ function packShareState(state) {
     if(state.backgroundMotion==='still')data.m=1;
     if(state.backgroundBlurMode==='auto')data.j=1;
     else data.h=state.backgroundBlurEnabled===true?normalizeBlurAmount(state.backgroundBlurAmount):0;
-    const opacity=normalizePanelOpacity(state.panelOpacity);if(opacity!==28)data.q=opacity;
+    const opacity=normalizePanelOpacity(state.panelOpacity);if(opacity!==SHARE_V2_PANEL_OPACITY)data.q=opacity;
     if(state.fontPreset&&state.fontPreset!=='default')data.f=state.fontPreset;
     if(preset===3&&state.customBgUrl)data.u=state.customBgUrl;
     const base=SHADER_DEFAULT_PALETTES[preset], palette=state.shaderPalettes?.[preset]||base;
     const values={a:state.shaderTintHex||palette.color1,b:state.shaderColor2Hex||palette.color2,c:state.shaderBgHex||palette.color3,d:state.accentHex||palette.accent,e:state.fontColorHex||'#f0f0f0'};
-    const defaults={a:base.color1,b:base.color2,c:base.color3,d:base.accent,e:'#f0f0f0'};
+    const shareBase=preset===0?SHARE_V2_BALATRO_PALETTE:base;
+    const defaults={a:shareBase.color1,b:shareBase.color2,c:shareBase.color3,d:shareBase.accent,e:'#f0f0f0'};
     const overrides=Object.fromEntries(Object.entries(values).filter(([k,v])=>v.toLowerCase()!==defaults[k].toLowerCase()));
     if(Object.keys(overrides).length)data.o=overrides;
     return data;
@@ -3978,10 +3980,10 @@ function unpackShareState(data) {
         const title=typeof row[0]==='number'?SHARE_CATEGORY_NAMES[row[0]]:row[0];if(typeof title!=='string')throw Error('Invalid category title');
         return {title,description:typeof row[2]==='string'?row[2]:'',gameIds:row[1].map(ref)};
     });
-    const base=SHADER_DEFAULT_PALETTES[data.s],o=data.o||{};
+    const base=Number(data.s)===0?SHARE_V2_BALATRO_PALETTE:SHADER_DEFAULT_PALETTES[data.s],o=data.o||{};
     for(const color of Object.values(o))if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))throw Error('Invalid color');
     const palette={...base,color1:o.a||base.color1,color2:o.b||base.color2,color3:o.c||base.color3,accent:o.d||base.accent};
-    return {backgroundBlurMode:data.j===1?'auto':'manual',backgroundBlurEnabled:Number.isFinite(data.h)&&data.h>0,backgroundBlurAmount:normalizeBlurAmount(data.h),panelOpacity:normalizePanelOpacity(data.q),userName:typeof data.n==='string'?data.n:'',games,categories,goty:{gameId:data.w===undefined?null:ref(data.w),blurb:typeof data.b==='string'?data.b:'',yt:/^[A-Za-z0-9_-]{11}$/.test(data.yt||'')?data.yt:'',ys:audioStart(data.ys),loopFromBeginning:data.yl===1},shaderPreset:Number(data.s),shaderPalettes:{[data.s]:palette},accentHex:palette.accent,fontColorHex:o.e||'#f0f0f0',fontPreset:typeof data.f==='string'?data.f:'default',customBgUrl:typeof data.u==='string'?data.u:'',isListView:data.l===1,presentationStyle:data.p===1?'showcase':data.p===2?'games':'ceremony',backgroundMotion:data.m===1?'still':'animated'};
+    return {backgroundBlurMode:data.j===1?'auto':'manual',backgroundBlurEnabled:Number.isFinite(data.h)&&data.h>0,backgroundBlurAmount:normalizeBlurAmount(data.h),panelOpacity:normalizePanelOpacity(data.q ?? SHARE_V2_PANEL_OPACITY),userName:typeof data.n==='string'?data.n:'',games,categories,goty:{gameId:data.w===undefined?null:ref(data.w),blurb:typeof data.b==='string'?data.b:'',yt:/^[A-Za-z0-9_-]{11}$/.test(data.yt||'')?data.yt:'',ys:audioStart(data.ys),loopFromBeginning:data.yl===1},shaderPreset:Number(data.s),shaderPalettes:{[data.s]:palette},accentHex:palette.accent,fontColorHex:o.e||'#f0f0f0',fontPreset:typeof data.f==='string'?data.f:'default',customBgUrl:typeof data.u==='string'?data.u:'',isListView:data.l===1,presentationStyle:data.p===1?'showcase':data.p===2?'games':'ceremony',backgroundMotion:data.m===1?'still':'animated'};
 }
 function decodeSharePayload(payload){
     const json=typeof LZString!=='undefined'?LZString.decompressFromEncodedURIComponent(payload):decodeURIComponent(atob(payload));
@@ -4046,20 +4048,22 @@ function downloadWebsiteLauncher(){
 }
 
 // Presentation and editing upgrades. Data stays compatible with existing saves.
-let presentationStyle = 'games', backgroundMotion = 'animated', panelOpacity = 28, backgroundBlurEnabled = false, backgroundBlurAmount = 6, backgroundBlurMode = 'auto', uxLoading = false;
+const DEFAULT_PANEL_OPACITY = 60;
+const DEFAULT_BLUR_AMOUNT = 7;
+let presentationStyle = 'games', backgroundMotion = 'animated', panelOpacity = DEFAULT_PANEL_OPACITY, backgroundBlurEnabled = true, backgroundBlurAmount = DEFAULT_BLUR_AMOUNT, backgroundBlurMode = 'auto', uxLoading = false;
 const openNotes = new Set();
 let undoState = null, pickerTarget = null, pickerSelection = new Set(), previewSource = '';
-function normalizeBlurAmount(value){return typeof value==='number'&&Number.isFinite(value)?Math.min(16,Math.max(1,Math.round(value))):6;}
+function normalizeBlurAmount(value){return typeof value==='number'&&Number.isFinite(value)?Math.min(16,Math.max(1,Math.round(value))):DEFAULT_BLUR_AMOUNT;}
 // Per-shader defaults are separate from a user's explicit override.
 const SHADER_BLUR_DEFAULTS={
-    0:{enabled:true,amount:6}, // Balatro
+    0:{enabled:true,amount:DEFAULT_BLUR_AMOUNT}, // Balatro
     7:{enabled:true,amount:6}, // Rainbow contours (isovalues)
     3:{enabled:false,amount:6} // Custom image
 };
 function defaultBackgroundBlur(){
     const preset=SHADER_BLUR_DEFAULTS[activeShaderPreset]||{enabled:true,amount:6};
     const mobile=(navigator.maxTouchPoints>0)||window.matchMedia('(any-pointer: coarse)').matches;
-    return {enabled:!mobile&&preset.enabled,amount:preset.amount};
+    return {enabled:preset.enabled && (activeShaderPreset===0 || !mobile),amount:preset.amount};
 }
 function useShaderBlurDefaults(){backgroundBlurMode='auto';applyBackgroundBlur();saveAppState();}
 function setBackgroundBlur(enabled,amount,save=true){
@@ -4074,10 +4078,10 @@ function applyBackgroundBlur(){
     if(toggle)toggle.checked=backgroundBlurEnabled;
     if(slider){slider.value=backgroundBlurAmount;slider.disabled=!backgroundBlurEnabled;}
     if(output)output.textContent=backgroundBlurAmount+' px';
-    const status=document.getElementById('background-blur-mode');if(status)status.textContent=backgroundBlurMode==='auto'?'Using shader defaults · desktop on, mobile off (custom images off).':'Custom setting · kept when switching shaders.';
+    const status=document.getElementById('background-blur-mode');if(status)status.textContent=backgroundBlurMode==='auto'?'Using shader defaults · Balatro on all devices, custom images off.':'Custom setting · kept when switching shaders.';
     const reset=document.getElementById('background-blur-defaults');if(reset)reset.disabled=backgroundBlurMode==='auto';
 }
-function normalizePanelOpacity(value){return typeof value==='number'&&Number.isFinite(value)?Math.min(100,Math.max(0,Math.round(value))):28;}
+function normalizePanelOpacity(value){return typeof value==='number'&&Number.isFinite(value)?Math.min(100,Math.max(0,Math.round(value))):DEFAULT_PANEL_OPACITY;}
 function setPanelOpacity(value,save=true){panelOpacity=normalizePanelOpacity(value);document.documentElement.style.setProperty('--panel-opacity',String(panelOpacity/100));const input=document.getElementById('panel-opacity');if(input)input.value=panelOpacity;const output=document.getElementById('panel-opacity-value');if(output)output.textContent=panelOpacity+'%';if(save)saveAppState();}
 function restoreDefaultCategories(){
     if(isSharedView)return;
