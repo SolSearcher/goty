@@ -1236,7 +1236,7 @@ body:not(.shared-view) #viewer-background { display:none; }
 .goty-audio-actions button:hover { background:transparent;color:var(--accent);transform:none;box-shadow:none; }
 .goty-audio-actions a { color:#aeb8cb;font:12px var(--ui-font);text-decoration:none; }
 .goty-audio-actions a:hover { color:var(--accent);text-decoration:underline; }
-#goty-audio-time { color:#8691a6;font:12px var(--ui-font); }
+#goty-audio-timing { color:#8691a6;font:12px var(--ui-font); }
 .goty-audio-actions { width:fit-content;gap:8px; }
 #goty-audio-play { display:inline-flex;align-items:center;gap:8px;color:#bdc7d9;font-weight:400; }
 #goty-audio-play::before { content:'♪';color:var(--accent);font-size:16px; }
@@ -1249,7 +1249,11 @@ body:not(.shared-view) #goty-audio-play { display:none; }
 #goty-audio-clear { display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;color:#96a3b9; }
 #goty-audio-clear:hover { color:#ffacb6; }
 .audio-create-row a { color:#aeb8cb;text-decoration:none;font:12px var(--ui-font); }
-#goty-audio-time { display:block;margin-top:6px; }
+#goty-audio-timing { display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px; }
+#goty-audio-timing[hidden] { display:none; }
+#goty-audio-timing label { display:inline-flex;align-items:center;gap:6px;min-height:28px;cursor:pointer; }
+.goty-audio-settings #goty-audio-loop { flex:none;width:auto;margin:0;padding:0;accent-color:var(--accent); }
+@media (pointer:coarse) { #goty-audio-timing label { min-height:44px; } }
 body:not(.shared-view) #goty-audio:has(#goty-audio-status:empty) { margin:0; }
 /* Keep the playback surface out of the layout; visible controls remain beside the GOTY text. */
 #goty-player-shell { position:fixed;top:-10000px;left:-10000px;width:200px;height:200px;margin:0;pointer-events:none; }
@@ -1468,7 +1472,10 @@ body:not(.shared-view) #goty-audio:has(#goty-audio-status:empty) { margin:0; }
                                     <button type="button" id="goty-audio-clear" onclick="clearGotyAudio()" aria-label="Remove soundtrack" title="Remove soundtrack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
                                     <a id="goty-audio-link" hidden target="_blank" rel="noopener">YouTube ↗</a>
                                 </div>
-                                <span id="goty-audio-time"></span>
+                                <div id="goty-audio-timing" hidden>
+                                    <span id="goty-audio-time"></span>
+                                    <label><input type="checkbox" id="goty-audio-loop" onchange="setGotyLoopFromBeginning(this.checked)"> Loop from the beginning</label>
+                                </div>
                                 <p id="goty-audio-help">Include a timestamp to choose where it starts. The soundtrack loops from there.</p>
                                 <p id="goty-audio-validation" role="status"></p>
                             </details>
@@ -2905,7 +2912,7 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
 
         return { 
             presentationStyle, backgroundMotion, panelOpacity, backgroundBlurEnabled, backgroundBlurAmount, backgroundBlurMode, userName, isListView, games, categories: slotsData,
-            goty: { gameId: gotyGameId, blurb: gotyBlurb, yt: gotyAudio.yt, ys: gotyAudio.ys },
+            goty: { gameId: gotyGameId, blurb: gotyBlurb, yt: gotyAudio.yt, ys: gotyAudio.ys, loopFromBeginning: gotyAudio.loopFromBeginning },
             fontPreset: activeFontPreset, shaderPreset: activeShaderPreset, customBgUrl: activeCustomBgUrl,
             shaderTintHex: activeShaderTintHex, shaderColor2Hex: activeShaderColor2Hex, shaderBgHex: activeShaderBgHex,
             shaderPalettes, accentHex: activeAccentHex, fontColorHex: activeFontColorHex
@@ -3916,6 +3923,7 @@ function packShareState(state) {
     if (/^[A-Za-z0-9_-]{11}$/.test(state.goty?.yt || '')) {
         data.yt=state.goty.yt;
         if(state.goty.ys)data.ys=audioStart(state.goty.ys);
+        if(data.ys && state.goty.loopFromBeginning === true)data.yl=1;
     }
     if(state.isListView)data.l=1;
     if(state.presentationStyle==='showcase')data.p=1;
@@ -3951,7 +3959,7 @@ function unpackShareState(data) {
     const base=SHADER_DEFAULT_PALETTES[data.s],o=data.o||{};
     for(const color of Object.values(o))if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))throw Error('Invalid color');
     const palette={...base,color1:o.a||base.color1,color2:o.b||base.color2,color3:o.c||base.color3,accent:o.d||base.accent};
-    return {backgroundBlurMode:data.j===1?'auto':'manual',backgroundBlurEnabled:Number.isFinite(data.h)&&data.h>0,backgroundBlurAmount:normalizeBlurAmount(data.h),panelOpacity:normalizePanelOpacity(data.q),userName:typeof data.n==='string'?data.n:'',games,categories,goty:{gameId:data.w===undefined?null:ref(data.w),blurb:typeof data.b==='string'?data.b:'',yt:/^[A-Za-z0-9_-]{11}$/.test(data.yt||'')?data.yt:'',ys:audioStart(data.ys)},shaderPreset:Number(data.s),shaderPalettes:{[data.s]:palette},accentHex:palette.accent,fontColorHex:o.e||'#f0f0f0',fontPreset:typeof data.f==='string'?data.f:'default',customBgUrl:typeof data.u==='string'?data.u:'',isListView:data.l===1,presentationStyle:data.p===1?'showcase':data.p===2?'games':'ceremony',backgroundMotion:data.m===1?'still':'animated'};
+    return {backgroundBlurMode:data.j===1?'auto':'manual',backgroundBlurEnabled:Number.isFinite(data.h)&&data.h>0,backgroundBlurAmount:normalizeBlurAmount(data.h),panelOpacity:normalizePanelOpacity(data.q),userName:typeof data.n==='string'?data.n:'',games,categories,goty:{gameId:data.w===undefined?null:ref(data.w),blurb:typeof data.b==='string'?data.b:'',yt:/^[A-Za-z0-9_-]{11}$/.test(data.yt||'')?data.yt:'',ys:audioStart(data.ys),loopFromBeginning:data.yl===1},shaderPreset:Number(data.s),shaderPalettes:{[data.s]:palette},accentHex:palette.accent,fontColorHex:o.e||'#f0f0f0',fontPreset:typeof data.f==='string'?data.f:'default',customBgUrl:typeof data.u==='string'?data.u:'',isListView:data.l===1,presentationStyle:data.p===1?'showcase':data.p===2?'games':'ceremony',backgroundMotion:data.m===1?'still':'animated'};
 }
 function decodeSharePayload(payload){
     const json=typeof LZString!=='undefined'?LZString.decompressFromEncodedURIComponent(payload):decodeURIComponent(atob(payload));
@@ -4207,7 +4215,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 // GOTY soundtrack: configuration travels with the recap; playback is visitor-controlled.
-let gotyAudio={yt:'',ys:0}, gotyPlayer=null, gotyPlayerReady=false, gotyAudioPlaying=false, audioGeneration=0, youtubeApiPromise=null, audioPreparing=null, audioPlayRequested=false, audioRestartRequested=false;
+let gotyAudio={yt:'',ys:0,loopFromBeginning:false}, gotyPlayer=null, gotyPlayerReady=false, gotyAudioPlaying=false, audioGeneration=0, youtubeApiPromise=null, audioPreparing=null, audioPlayRequested=false, audioRestartRequested=false;
 function audioStart(value){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(86400,Math.floor(n))):0;}
 function parseYoutubeId(value){
     const text=value.trim();
@@ -4252,17 +4260,26 @@ function destroyGotyPlayer(){
 }
 function setGotyAudio(config){
     destroyGotyPlayer();
-    gotyAudio={yt:/^[A-Za-z0-9_-]{11}$/.test(config?.yt||'')?config.yt:'',ys:audioStart(config?.ys)};
+    const yt=/^[A-Za-z0-9_-]{11}$/.test(config?.yt||'')?config.yt:'';
+    const ys=yt ? audioStart(config?.ys) : 0;
+    gotyAudio={yt,ys,loopFromBeginning:ys>0 && config?.loopFromBeginning===true};
     const field=document.getElementById('goty-audio-url');
     if(field)field.value=gotyAudio.yt?'https://www.youtube.com/watch?v='+gotyAudio.yt+(gotyAudio.ys?'&t='+gotyAudio.ys+'s':''):'';
     const minutes=Math.floor(gotyAudio.ys/60),seconds=String(gotyAudio.ys%60).padStart(2,'0');
-    document.getElementById('goty-audio-time').textContent=gotyAudio.ys?'from '+minutes+':'+seconds:'';
+    document.getElementById('goty-audio-time').textContent=ys?'from '+minutes+':'+seconds:'';
+    document.getElementById('goty-audio-timing').hidden=!ys;
+    document.getElementById('goty-audio-loop').checked=gotyAudio.loopFromBeginning;
     syncGotyAudioButton();
     document.getElementById('goty-audio').hidden=!gotyAudio.yt;
     document.getElementById('goty-audio-link').hidden=!gotyAudio.yt;
     document.getElementById('goty-audio-link').href='https://www.youtube.com/watch?v='+gotyAudio.yt+'&t='+gotyAudio.ys+'s';
     audioStatus('');
     if(window.appStateReady)prepareGotyAudio();
+}
+function setGotyLoopFromBeginning(checked){
+    if(isSharedView || !gotyAudio.ys)return;
+    gotyAudio.loopFromBeginning=checked;
+    saveAppState();
 }
 function clearGotyAudio(){
     setGotyAudio(null);
@@ -4276,7 +4293,12 @@ function saveGotyAudioSettings(){
     const error=document.getElementById('goty-audio-validation');
     if(text&&!id){error.textContent='Enter a YouTube video link, or clear this field to remove the soundtrack.';field.setAttribute('aria-invalid','true');return false;}
     error.textContent='';field.removeAttribute('aria-invalid');
-    setGotyAudio({yt:id,ys:youtubeStartTime(text)});saveAppState();return true;
+    const ys=youtubeStartTime(text);
+    if(id!==gotyAudio.yt || ys!==gotyAudio.ys){
+        setGotyAudio({yt:id,ys,loopFromBeginning:id===gotyAudio.yt && gotyAudio.loopFromBeginning});
+        saveAppState();
+    }
+    return true;
 }
 function audioStatus(text){document.getElementById('goty-audio-status').textContent=text;}
 function loadYoutubeApi(){
@@ -4335,8 +4357,8 @@ function prepareGotyAudio(){
                         // Enforce silence if a delayed player event arrives after cancellation.
                         if(event.data===1&&!audioPlayRequested){event.target.pauseVideo();return;}
                         if(event.data===0&&audioPlayRequested){
-                            // Repeat from the link's timestamp, including editor previews.
-                            event.target.seekTo(gotyAudio.ys,true);
+                            const loopStart=gotyAudio.loopFromBeginning ? 0 : gotyAudio.ys;
+                            event.target.seekTo(loopStart,true);
                             event.target.playVideo();
                             return;
                         }
