@@ -21,6 +21,7 @@
         #boot-screen { position: fixed; inset: 0; z-index: 100000; align-items: center; justify-content: center; flex-direction: column; gap: 14px; padding: 24px; box-sizing: border-box; background: #0b0c16; color: #c3cad9; font: 400 13px/1.6 system-ui,sans-serif; text-align: center; }
         #boot-screen .boot-mark { width: 30px; height: 2px; background: #8894b0; border-radius: 2px; }
         #boot-screen .boot-title { font: 600 12px/1.5 system-ui,sans-serif; letter-spacing: 3px; color: #edf0f6; }
+        #boot-home { color:#c4b8ff; }
         #boot-message { margin: 0; color: #a7afc1; }
         #boot-retry { display: none; padding: 10px 18px; background: #242b40; color: white; border: 1px solid #657089; border-radius: 10px; font: 500 14px system-ui,sans-serif; }
         html.boot-failed #boot-retry { display: block; }
@@ -38,6 +39,12 @@
     function status(message){const el=document.getElementById('boot-message');if(el)el.textContent=message;}
     function fail(){if(complete)return;failed=true;root.classList.add('boot-failed');status('The page could not finish loading. Please try again.');}
     const watchdog=setTimeout(fail,10000);
+    window.showShareLoadError = message => {
+        clearTimeout(watchdog);
+        root.classList.add('boot-failed');
+        status(message);
+        document.getElementById('boot-home').hidden = false;
+    };
     window.finishAppBoot=async () => {
         if(complete)return;
         if(!window.appStateReady){fail();return;}
@@ -1045,6 +1052,11 @@ body.shared-view .shared-review-copy .game-note-display::before { content: none;
 #share-section button { text-transform:none; letter-spacing:0; }
 #share-section .share-preview { padding:8px; min-height:36px; border:0; background:none; color:#bbc7de; font:500 12px/1.4 var(--ui-font); box-shadow:none; }
 #share-section .share-primary { display:flex; flex-direction:column; align-items:center; width:100%; margin:28px 0 24px; gap:0; }
+#share-section .share-link-options { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; width:100%; }
+#share-section .share-link-card { box-sizing:border-box; flex:1 1 220px; min-width:0; max-width:300px; padding:12px; border:1px solid var(--ui-border); border-radius:16px; background:#ffffff05; }
+#share-section .share-link-card[hidden] { display:none; }
+#share-section .share-link-card > p { margin:10px 0 0; color:#b7c1d5; font:400 12px/1.5 var(--ui-font); }
+#share-section #create-short-link { background:#ffffff0f; color:var(--accent); }
 #share-section .share-link-primary { display:inline-flex; align-items:center; justify-content:center; gap:10px; width:280px; max-width:100%; min-height:52px; margin:0; padding:14px 24px; border:1px solid #ffffff26; border-radius:10px; font:600 15px/1.4 var(--ui-font); box-shadow:0 4px 14px #0003; }
 #share-section #share-budget { width:100%; margin:14px 0 0; padding:0; border:0; background:none; text-align:center; font:400 12px/1.6 var(--ui-font); }
 #share-budget strong { color:#adcdbd; font-weight:500; }
@@ -1270,7 +1282,7 @@ body:not(.shared-view) #goty-audio:has(#goty-audio-status:empty) { margin:0; }
  <div class="dialog-heading"><h2 id="mobile-game-actions-title" tabindex="-1" autofocus>Game options</h2><button type="button" aria-label="Close game options" onclick="document.getElementById('mobile-game-actions').close()">×</button></div>
  <div id="mobile-game-actions-content"></div>
 </dialog>
-<div id="boot-screen" role="status" aria-live="polite"><span class="boot-mark" aria-hidden="true"></span><span class="boot-title">GAME AWARDS 2026</span><p id="boot-message">Getting your awards ready…</p><button id="boot-retry" onclick="location.reload()">Try again</button></div>
+<div id="boot-screen" role="status" aria-live="polite"><span class="boot-mark" aria-hidden="true"></span><span class="boot-title">GAME AWARDS 2026</span><p id="boot-message">Getting your awards ready…</p><button id="boot-retry" onclick="location.reload()">Try again</button><a id="boot-home" href="./" hidden>Open Game Awards home</a></div>
 <noscript><p style="color:#eef3ff;font:16px system-ui;padding:24px">Enable JavaScript to open your Game Awards page.</p></noscript>
 
 <details hidden id="performance-debug" data-html2canvas-ignore="true">
@@ -1510,8 +1522,17 @@ body:not(.shared-view) #goty-audio:has(#goty-audio-status:empty) { margin:0; }
                 </div>
             </div>
             <div class="share-primary editor-only">
-                <button class="export-btn share-link-primary" onclick="copyShareableLink()" aria-describedby="share-link-size share-link-advice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy share link</button>
-                <div id="share-budget" role="status" aria-live="polite"><strong id="share-link-size">Calculating link length…</strong><p id="share-link-advice"></p></div>
+                <div class="share-link-options">
+                    <div class="share-link-card">
+                        <button type="button" class="export-btn share-link-primary" onclick="copyShareableLink()" aria-describedby="share-link-size share-link-advice">Copy long link</button>
+                        <p>Share this version as a snapshot.</p>
+                        <div id="share-budget" role="status" aria-live="polite"><strong id="share-link-size">Calculating link length…</strong><p id="share-link-advice"></p></div>
+                    </div>
+                    <div class="share-link-card" id="short-link-option" hidden>
+                        <button type="button" id="create-short-link" class="export-btn share-link-primary" onclick="createShortShareLink()">Save &amp; copy short link ↗</button>
+                        <p>Save to Google Sheets for a Discord-friendly link you can update later.</p>
+                    </div>
+                </div>
                 <details class="share-help"><summary>Discord limits &amp; attachments</summary><p>Messages allow 2,000 characters, or 4,000 with Nitro, including your link and any text.</p><p id="attachment-help">For longer links, send the HTML attachment. Recipients download it and open it in a browser to view your awards on the website.</p></details>
             </div>
             <div class="share-secondary editor-only">
@@ -2867,10 +2888,25 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
     let pendingRatingStyle = 'number';
     let gotyGameId = null;
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
         const hash = window.location.hash;
         if (window.__previewState) { isSharedView = true; document.body.classList.add('shared-view'); loadAppState(window.__previewState); } else if (hash.startsWith('#template=')) {
             try { loadCategoryTemplate(hash.slice(10)); } catch(e) { loadFromLocalStorage(); showToast('Could not open this category template.'); }
+        } else if (hash.startsWith('#ref=')) {
+            document.getElementById('boot-message').textContent = 'Opening shared recap…';
+            try {
+                const payload = await lookupShortShare(hash.slice(5));
+                const state = decodeSharePayload(payload);
+                if (!Array.isArray(state.games) || !Array.isArray(state.categories)) throw new Error('Invalid recap.');
+                isSharedView = true;
+                document.body.classList.add('shared-view');
+                loadAppState(state);
+            } catch (error) {
+                window.showShareLoadError(error.message === 'This short link could not be found.'
+                    ? error.message
+                    : 'Could not open this short link. Try again or ask for the full share link.');
+                return;
+            }
         } else if (hash.startsWith('#share=')) {
             isSharedView = true; document.body.classList.add('shared-view');
             try { loadAppState(decodeSharePayload(hash.slice(7))); } catch(e) { isSharedView = false; document.body.classList.remove('shared-view'); loadFromLocalStorage(); }
@@ -2887,6 +2923,7 @@ void main(){gl_FragColor=isovaluesShader(u_resolution,gl_FragCoord.xy);}`
             if (!e.target.closest('.info-visible')) document.querySelectorAll('.info-visible').forEach(el => el.classList.remove('info-visible'));
         });
         window.appStateReady = true;
+        document.dispatchEvent(new Event('awards-state-ready'));
     });
 
     function updateDynamicTitle(nameVal) {
@@ -4012,6 +4049,102 @@ function loadCategoryTemplate(payload){
 
 // Static-site sharing: links stay primary, HTML launchers carry oversized links.
 const PUBLIC_AWARDS_URL='https://solsearcher.github.io/goty/';
+// Paste your trusted Apps Script web app's /exec URL here after deployment.
+const SHORT_SHARE_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxRbpe5a3A1WjpPeXrX9kWNbh1DM-3Re084uT7ffQ2p48hZI6UwjIOWLREe9YB-anc/exec';
+const SHORT_SHARE_MAX_LENGTH = 45000;
+const SHORT_SHARE_ID = /^r[0-9a-f]{24}$/;
+
+function shortShareEndpoint(){
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(SHORT_SHARE_ENDPOINT))return null;
+    return new URL(SHORT_SHARE_ENDPOINT);
+}
+
+function createShortShareLink(){
+    const endpoint=shortShareEndpoint();
+    if(!endpoint || isSharedView)return;
+    const state=getFullAppState();
+    const payload=new URL(makeShareUrl(state)).hash.slice(7);
+    let browserKey;
+    try {
+        browserKey=localStorage.getItem('goty_short_share_owner');
+        if(!/^[0-9a-f]{64}$/.test(browserKey || '')){
+            const bytes=crypto.getRandomValues(new Uint8Array(32));
+            browserKey=Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('');
+            localStorage.setItem('goty_short_share_owner',browserKey);
+        }
+    } catch (_) {
+        showToast('Allow browser storage to create short links, or copy the long link.');
+        return;
+    }
+    if(payload.length>SHORT_SHARE_MAX_LENGTH){
+        showToast('This recap is too large for a short link. Download the HTML attachment to share it.');
+        return;
+    }
+
+    // A form POST opens the copy page without relying on cross-origin fetch.
+    const form=document.createElement('form');
+    form.method='post';
+    form.action=endpoint.href;
+    form.target='_blank';
+    form.rel='noopener';
+    form.hidden=true;
+    const fields={payload,browserKey,name:String(state.userName || '').slice(0,200)};
+    for(const [name,value] of Object.entries(fields)){
+        const input=document.createElement('input');
+        input.type='hidden';
+        input.name=name;
+        input.value=value;
+        form.append(input);
+    }
+    document.body.append(form);
+    form.submit();
+    form.remove();
+}
+
+function lookupShortShare(ref){
+    return new Promise((resolve,reject)=>{
+        const endpoint=shortShareEndpoint();
+        if(!SHORT_SHARE_ID.test(ref)){
+            reject(new Error('This short link could not be found.'));
+            return;
+        }
+        if(!endpoint){
+            reject(new Error('Short links are not configured.'));
+            return;
+        }
+        // The trusted web app returns only the public snapshot for this ID.
+        const callback='gotyShare_'+Array.from(crypto.getRandomValues(new Uint8Array(12)),byte=>byte.toString(16).padStart(2,'0')).join('');
+        endpoint.searchParams.set('ref',ref);
+        endpoint.searchParams.set('callback',callback);
+        const script=document.createElement('script');
+        script.src=endpoint.href;
+
+        function finish(error,payload){
+            clearTimeout(timeout);
+            delete window[callback];
+            script.remove();
+            if(error)reject(error);
+            else resolve(payload);
+        }
+
+        const timeout=setTimeout(()=>finish(new Error('Short link lookup timed out.')),8000);
+        window[callback]=result=>{
+            if(result?.error==='not_found'){
+                finish(new Error('This short link could not be found.'));
+                return;
+            }
+            const payload=result?.payload;
+            if(typeof payload!=='string' || payload.length>SHORT_SHARE_MAX_LENGTH || !/^[A-Za-z0-9+\-$/]+={0,2}$/.test(payload)){
+                finish(new Error('Invalid short link response.'));
+                return;
+            }
+            finish(null,payload);
+        };
+        script.onerror=()=>finish(new Error('The short link service could not be reached.'));
+        script.onload=()=>{if(window[callback])finish(new Error('The short link service did not respond.'));};
+        document.head.append(script);
+    });
+}
 let shareFeedbackTimer;
 function shareBudget(length) {
     const standard=length<=2000,nitro=length<=4000;
@@ -4024,7 +4157,9 @@ function updateShareFeedback(url) {
     const summary=document.getElementById('share-link-size');if(!summary)return;
     const link=url||makeShareUrl(getFullAppState()),budget=shareBudget(link.length);
     summary.textContent=`${link.length.toLocaleString()} characters · ${budget.label}`;
-    const detail=document.getElementById('share-link-advice');if(detail)detail.textContent=budget.detail;
+    const detail=document.getElementById('share-link-advice');if(detail)detail.textContent=!budget.nitro && shortShareEndpoint()
+        ? 'Use a short link or download the HTML attachment.'
+        : budget.detail;
     const box=document.getElementById('share-budget');if(box)box.dataset.fit=budget.standard?'standard':budget.nitro?'nitro':'attachment';
 }
 function scheduleShareFeedback(){clearTimeout(shareFeedbackTimer);shareFeedbackTimer=setTimeout(()=>updateShareFeedback(),180);}
@@ -4206,7 +4341,7 @@ function visibleDialog(){return Array.from(document.querySelectorAll('dialog[ope
 function trackDialog(){const active=visibleDialog();if(active===focusedDialog)return;if(focusedDialog){focusedDialog=null;if(returnFocus?.isConnected&&returnFocus.matches('button,a[href],summary,input,textarea,select,[tabindex],[contenteditable="true"]')&&!(isTouchDevice&&returnFocus.matches('input,textarea,[contenteditable="true"]')))returnFocus.focus({preventScroll:true});else document.querySelector('.theme-bubble-btn')?.focus({preventScroll:true});}if(active){focusedDialog=active;returnFocus=lastOutsideFocus||(!active.contains(document.activeElement)?document.activeElement:null);active.setAttribute('role','dialog');active.setAttribute('aria-modal','true');if(!active.getAttribute('aria-label')&&!active.getAttribute('aria-labelledby'))active.setAttribute('aria-label',active.querySelector('h2')?.textContent||'Game details');setTimeout(()=>{if(visibleDialog()===active&&!active.contains(document.activeElement))active.querySelector('button,[tabindex="-1"],summary')?.focus({preventScroll:true});},0);}}
 function closeActiveDialog(){const active=visibleDialog();if(!active)return;if(active.tagName==='DIALOG')active.close();else if(active.id==='image-export-modal')closeImageExportPreview();else if(active.id==='rating-modal')closeRatingModal();else closeModal(active.id);trackDialog();}
 document.addEventListener('keydown',e=>{const active=visibleDialog();if(!active){if(e.key==='Escape'&&window.__previewState&&window.parent!==window)window.parent.postMessage('close-awards-preview','*');return;}if(e.key==='Escape'){e.preventDefault();closeActiveDialog();}if(e.key==='Tab'){const items=Array.from(active.querySelectorAll('button,input,select,textarea,a[href],summary,[tabindex="0"]')).filter(el=>!el.disabled&&el.getClientRects().length);if(!items.length)return;const first=items[0],last=items.at(-1);if(e.shiftKey&&(document.activeElement===first||!active.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('awards-state-ready',()=>{
  if(isSharedView)document.body.classList.add('phase-2-unlocked');syncUxSettings();if(!isSharedView)saveAppState();
  document.getElementById('goty-blurb-input')?.addEventListener('input',saveAppState);
  window.addEventListener('message',e=>{if(e.source===document.getElementById('page-preview-frame')?.contentWindow&&e.data==='close-awards-preview')document.getElementById('page-preview').close();});
@@ -4214,13 +4349,16 @@ document.addEventListener('DOMContentLoaded',()=>{
  const theme=document.getElementById('theme-popdown');const groups=[...theme.querySelectorAll(':scope > .theme-option-group')];const tabs=document.createElement('div');tabs.className='theme-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Customize section');const keys=['Typography','Background','Colors'];groups.forEach((g,i)=>{g.dataset.themeGroup=keys[Math.min(i,2)];});const backgroundGroup=groups.find(g=>g.dataset.themeGroup==='Background');const motionControls=theme.querySelector('.advanced-settings');if(backgroundGroup&&motionControls){backgroundGroup.append(motionControls);const opacity=theme.querySelector('.opacity-setting');if(opacity)motionControls.prepend(opacity);}function choose(key){groups.forEach(g=>g.hidden=g.dataset.themeGroup!==key);tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===key)));}['Background','Typography','Colors'].forEach(key=>tabs.append(button(key,()=>choose(key))));theme.insertBefore(tabs,groups[0]);const sample=document.createElement('div');sample.className='theme-sample';sample.innerHTML='<strong>Your year. Your awards.</strong><span>A preview of your heading and reading styles.</span>';theme.insertBefore(sample,tabs);choose('Background');
  const observer=new MutationObserver(trackDialog);document.querySelectorAll('.modal,.image-export-modal,dialog').forEach(el=>{observer.observe(el,{attributes:true,attributeFilter:['style','class','open']});if(el.tagName==='DIALOG')el.addEventListener('close',()=>{if(el.id==='page-preview')document.getElementById('page-preview-frame').srcdoc='';trackDialog();});});
  document.querySelectorAll('input:not([aria-label])').forEach(el=>{if(!el.labels?.length)el.setAttribute('aria-label',el.placeholder||el.id.replaceAll('-',' '));});
- if(!isSharedView)updateShareFeedback();
+ if(!isSharedView){
+    document.getElementById('short-link-option').hidden=!shortShareEndpoint();
+    updateShareFeedback();
+ }
  window.finishAppBoot();
 });
 
 // Viewer controls are local to this page and never alter the shared submission.
 window.backgroundStatus = message => { document.getElementById('background-status').textContent = message; };
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('awards-state-ready', () => {
     if (isSharedView) {
         window.viewerPerformance = 'standard';
         window.viewerPaused = backgroundMotion === 'still';
@@ -4422,7 +4560,7 @@ function pauseGotyAudio(){
 }
 
 
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('awards-state-ready',()=>{
     syncGotyAudioButton();
     // Warm up after first paint; ordinary clicks may accelerate preparation, never playback.
     const prepare=()=>{if(window.appStateReady)prepareGotyAudio();};
